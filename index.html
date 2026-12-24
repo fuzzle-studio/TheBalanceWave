@@ -27,7 +27,7 @@
     --violet: #9a86dc;
     --orange: #f2a65a;
     --font-ui: 'Assistant', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --font-num: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-num: 'JetBrains Mono', 'Assistant', ui-monospace, SFMono-Regular, Menlo, monospace;
     color-scheme: dark;
   }
   html, body, #root { height: 100%; }
@@ -177,10 +177,14 @@
   .info-btn:hover { background: rgba(20, 184, 166, .22); }
   .info-close { font: 700 13px/1 var(--font-ui, Assistant, sans-serif); color: #cfe3ff; background: rgba(150, 180, 240, .1); border: 1.5px solid rgba(150, 180, 240, .35); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
   .info-close:hover { background: rgba(150, 180, 240, .22); }
+  .lang-btn { position: absolute; top: 14px; left: 16px; z-index: 6; display: inline-flex; align-items: center; height: 38px; padding: 3px; border-radius: 999px; background: rgba(20, 184, 166, .1); border: 1.5px solid rgba(45, 212, 191, .55); cursor: pointer; font: 700 13px/1 var(--font-ui, Assistant, sans-serif); }
+  .lang-btn span { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 28px; border-radius: 999px; color: #7ee8d8; letter-spacing: .04em; transition: background .15s, color .15s; }
+  .lang-btn span.on { background: #14b8a6; color: #fff; }
+  html[lang="he"] p, html[lang="he"] h1, html[lang="he"] button, html[lang="he"] a { unicode-bidi: plaintext; }
 </style>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
-  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Assistant', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } } };
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Assistant', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'Assistant', 'ui-monospace', 'monospace'] } } } };
 </script>
 
 <div id="root"></div>
@@ -231,6 +235,96 @@ const store = {
     }
   }
 };
+let LANG = store.get("lang", "en") === "he" ? "he" : "en";
+const PRIVACY_URL = "https://fuzzle-studio.github.io/GetTheBalanceWave/privacy-balance-wave.html";
+const HE = {
+  "Zen garden": "\u05D2\u05DF \u05D6\u05DF",
+  "Dark pool": "\u05D1\u05E8\u05D9\u05DB\u05D4 \u05DB\u05D4\u05D4",
+  "River stones": "\u05D0\u05D1\u05E0\u05D9 \u05E0\u05D7\u05DC",
+  "Lotus": "\u05DC\u05D5\u05D8\u05D5\u05E1",
+  "Bonsai": "\u05D1\u05D5\u05E0\u05E1\u05D0\u05D9",
+  "Fireflies": "\u05D2\u05D7\u05DC\u05D9\u05DC\u05D9\u05D5\u05EA",
+  "Koi": "\u05E7\u05D5\u05D9",
+  "Moon": "\u05D9\u05E8\u05D7",
+  "Your garden begins after your first game.": "\u05D4\u05D2\u05DF \u05E9\u05DC\u05DA \u05DE\u05EA\u05D7\u05D9\u05DC \u05DC\u05E6\u05DE\u05D5\u05D7 \u05D0\u05D7\u05E8\u05D9 \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D4\u05E8\u05D0\u05E9\u05D5\u05DF.",
+  "Start game": "\u05D4\u05EA\u05D7\u05DC\u05EA \u05DE\u05E9\u05D7\u05E7",
+  "About the game": "\u05D0\u05D5\u05D3\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7",
+  "Privacy policy": "\u05DE\u05D3\u05D9\u05E0\u05D9\u05D5\u05EA \u05E4\u05E8\u05D8\u05D9\u05D5\u05EA",
+  "How are you feeling right now?": "\u05D0\u05D9\u05DA \u05D4\u05E8\u05D2\u05E9\u05EA\u05DA \u05DB\u05E8\u05D2\u05E2?",
+  "Calm": "\u05E8\u05D2\u05D5\u05E2",
+  "Stressed": "\u05DC\u05D7\u05D5\u05E5",
+  "Start": "\u05D4\u05EA\u05D7\u05DC\u05D4",
+  "Move the slider to continue": "\u05D4\u05D6\u05D9\u05D6\u05D5 \u05D0\u05EA \u05D4\u05DE\u05D7\u05D5\u05D5\u05DF \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DE\u05E9\u05D9\u05DA",
+  "Breathe with the circle": "\u05E0\u05E9\u05DE\u05D5 \u05E2\u05DD \u05D4\u05DE\u05E2\u05D2\u05DC",
+  "Baseline captured:": "\u05E7\u05D5 \u05D4\u05D1\u05E1\u05D9\u05E1 \u05E0\u05E7\u05DC\u05D8:",
+  "Rate captured:": "\u05D4\u05E7\u05E6\u05D1 \u05E0\u05E7\u05DC\u05D8:",
+  "One more slow breath": "\u05E2\u05D5\u05D3 \u05E0\u05E9\u05D9\u05DE\u05D4 \u05D0\u05D9\u05D8\u05D9\u05EA \u05D0\u05D7\u05EA",
+  "Breathe in": "\u05E9\u05D0\u05E4\u05D5",
+  "Breathe out": "\u05E0\u05E9\u05E4\u05D5",
+  "Breathe in...": "\u05E9\u05D0\u05E4\u05D5...",
+  "Please hold the device steady to measure your breathing rate using the gyroscope.": "\u05D0\u05E0\u05D0 \u05D4\u05D7\u05D6\u05D9\u05E7\u05D5 \u05D0\u05EA \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D9\u05E6\u05D9\u05D1 \u05DB\u05D3\u05D9 \u05DC\u05DE\u05D3\u05D5\u05D3 \u05D0\u05EA \u05E7\u05E6\u05D1 \u05D4\u05E0\u05E9\u05D9\u05DE\u05D4 \u05D1\u05D0\u05DE\u05E6\u05E2\u05D5\u05EA \u05D4\u05D2\u05F3\u05D9\u05E8\u05D5\u05E1\u05E7\u05D5\u05E4.",
+  "Hold steady": "\u05E9\u05DE\u05E8\u05D5 \u05E2\u05DC \u05D9\u05E6\u05D9\u05D1\u05D5\u05EA",
+  "Let's find your rhythm. Hold steady": "\u05D1\u05D5\u05D0\u05D5 \u05E0\u05DE\u05E6\u05D0 \u05D0\u05EA \u05D4\u05E7\u05E6\u05D1 \u05E9\u05DC\u05DB\u05DD. \u05E9\u05DE\u05E8\u05D5 \u05E2\u05DC \u05D9\u05E6\u05D9\u05D1\u05D5\u05EA",
+  "A little too much movement. Let's try again.": "\u05E7\u05E6\u05EA \u05D9\u05D5\u05EA\u05E8 \u05DE\u05D3\u05D9 \u05EA\u05E0\u05D5\u05E2\u05D4. \u05E0\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1.",
+  "Tap with your left thumb": "\u05D4\u05E7\u05D9\u05E9\u05D5 \u05E2\u05DD \u05D4\u05D0\u05D2\u05D5\u05D3\u05DC \u05D4\u05E9\u05DE\u05D0\u05DC\u05D9",
+  "Tap with your right thumb": "\u05D4\u05E7\u05D9\u05E9\u05D5 \u05E2\u05DD \u05D4\u05D0\u05D2\u05D5\u05D3\u05DC \u05D4\u05D9\u05DE\u05E0\u05D9",
+  "Balance": "\u05D0\u05D9\u05D6\u05D5\u05DF",
+  "Continue": "\u05D4\u05DE\u05E9\u05DA",
+  "Pre-Game:": "\u05DC\u05E4\u05E0\u05D9 \u05D4\u05DE\u05E9\u05D7\u05E7:",
+  "Post-Game:": "\u05D0\u05D7\u05E8\u05D9 \u05D4\u05DE\u05E9\u05D7\u05E7:",
+  "Clinical report": "\u05D3\u05D5\u05D7 \u05E7\u05DC\u05D9\u05E0\u05D9",
+  "Avg reaction time": "\u05D6\u05DE\u05DF \u05EA\u05D2\u05D5\u05D1\u05D4 \u05DE\u05DE\u05D5\u05E6\u05E2",
+  "Tremors": "\u05E8\u05E2\u05D9\u05D3\u05D5\u05EA",
+  "Stress phenotype": "\u05E4\u05E0\u05D5\u05D8\u05D9\u05E4 \u05DC\u05D7\u05E5",
+  "Stabilized": "\u05D4\u05EA\u05D9\u05D9\u05E6\u05D1\u05D5",
+  "Variable": "\u05DE\u05E9\u05EA\u05E0\u05D5\u05EA",
+  "No sensor data": "\u05D0\u05D9\u05DF \u05E0\u05EA\u05D5\u05E0\u05D9 \u05D7\u05D9\u05D9\u05E9\u05DF",
+  "Down-regulated": "\u05D9\u05E8\u05D9\u05D3\u05D4 \u05D1\u05DC\u05D7\u05E5",
+  "Elevated": "\u05DE\u05D5\u05D2\u05D1\u05E8",
+  "Steady": "\u05D9\u05E6\u05D9\u05D1",
+  "When your heart and mind are completely peaceful like water, no movement of the enemy can remain hidden.": "\u05DB\u05D0\u05E9\u05E8 \u05DC\u05D1\u05DA \u05D5\u05E0\u05E4\u05E9\u05DA \u05E9\u05DC\u05D5\u05D5\u05D9\u05DD \u05DC\u05D2\u05DE\u05E8\u05D9 \u05DB\u05DE\u05D5 \u05DE\u05D9\u05DD, \u05E9\u05D5\u05DD \u05EA\u05E0\u05D5\u05E2\u05D4 \u05E9\u05DC \u05D4\u05D0\u05D5\u05D9\u05D1 \u05DC\u05D0 \u05EA\u05D5\u05DB\u05DC \u05DC\u05D4\u05D9\u05E9\u05D0\u05E8 \u05E0\u05E1\u05EA\u05E8\u05EA.",
+  "Yagyu Munenori": "\u05D9\u05D0\u05D2\u05D9\u05D5 \u05DE\u05D5\u05E0\u05E0\u05D5\u05E8\u05D9",
+  "Grounding Exercise": "\u05EA\u05E8\u05D2\u05D9\u05DC \u05D4\u05D0\u05E8\u05E7\u05D4",
+  "In for 4, out for 6. Let your shoulders drop.": "\u05E9\u05D0\u05D9\u05E4\u05D4 \u05DC\u05DE\u05E9\u05DA 4, \u05E0\u05E9\u05D9\u05E4\u05D4 \u05DC\u05DE\u05E9\u05DA 6. \u05EA\u05E0\u05D5 \u05DC\u05DB\u05EA\u05E4\u05D9\u05D9\u05DD \u05DC\u05E8\u05D3\u05EA.",
+  "Call Therapist": "\u05D4\u05EA\u05E7\u05E9\u05E8\u05D5\u05EA \u05DC\u05DE\u05D8\u05E4\u05DC/\u05EA",
+  "Emergency Hotline": "\u05E7\u05D5 \u05D7\u05D9\u05E8\u05D5\u05DD",
+  "Your therapist\u2019s number appears here once your clinic links your account.": "\u05DE\u05E1\u05E4\u05E8 \u05D4\u05D8\u05DC\u05E4\u05D5\u05DF \u05E9\u05DC \u05D4\u05DE\u05D8\u05E4\u05DC/\u05EA \u05D9\u05D5\u05E4\u05D9\u05E2 \u05DB\u05D0\u05DF \u05DC\u05D0\u05D7\u05E8 \u05E9\u05D4\u05DE\u05E8\u05E4\u05D0\u05D4 \u05EA\u05E7\u05E9\u05E8 \u05D0\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD.",
+  "Israel: Eran 1201 (24/7 emotional first aid). Emergency: 101 (Magen David Adom) or 100 (police). Replace with your local line in a real build.": "\u05D9\u05E9\u05E8\u05D0\u05DC: \u05E2\u05E8\u05F4\u05DF 1201 (\u05E2\u05D6\u05E8\u05D4 \u05E8\u05D0\u05E9\u05D5\u05E0\u05D4 \u05E0\u05E4\u05E9\u05D9\u05EA, 24/7). \u05D7\u05D9\u05E8\u05D5\u05DD: 101 (\u05DE\u05D2\u05DF \u05D3\u05D5\u05D3 \u05D0\u05D3\u05D5\u05DD) \u05D0\u05D5 100 (\u05DE\u05E9\u05D8\u05E8\u05D4).",
+  "combo": "\u05E7\u05D5\u05DE\u05D1\u05D5",
+  "left": "\u05E9\u05DE\u05D0\u05DC",
+  "right": "\u05D9\u05DE\u05D9\u05DF",
+  "Music Tempo": "\u05E7\u05E6\u05D1 \u05D4\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4",
+  "Sweep": "\u05DE\u05E2\u05D1\u05E8",
+  "Finding your rhythm": "\u05DE\u05D5\u05E6\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E7\u05E6\u05D1",
+  "In sync with the light": "\u05D1\u05E1\u05E0\u05DB\u05E8\u05D5\u05DF \u05E2\u05DD \u05D4\u05D0\u05D5\u05E8",
+  "Settling back in": "\u05D7\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05E9\u05E7\u05D8",
+  "Zen mode": "\u05DE\u05E6\u05D1 \u05D6\u05DF",
+  "Tap again to end": "\u05D4\u05E7\u05D9\u05E9\u05D5 \u05E9\u05D5\u05D1 \u05DB\u05D3\u05D9 \u05DC\u05E1\u05D9\u05D9\u05DD",
+  "Follow the rhythm of the light.": "\u05E2\u05E7\u05D1\u05D5 \u05D0\u05D7\u05E8 \u05E7\u05E6\u05D1 \u05D4\u05D0\u05D5\u05E8.",
+  "Tap left or right as it reaches the edge.": "\u05D4\u05E7\u05D9\u05E9\u05D5 \u05E9\u05DE\u05D0\u05DC\u05D4 \u05D0\u05D5 \u05D9\u05DE\u05D9\u05E0\u05D4 \u05DB\u05E9\u05D4\u05D5\u05D0 \u05DE\u05D2\u05D9\u05E2 \u05DC\u05E7\u05E6\u05D4.",
+  "Clinical telemetry \xB7 live": "\u05D8\u05DC\u05DE\u05D8\u05E8\u05D9\u05D4 \u05E7\u05DC\u05D9\u05E0\u05D9\u05EA \xB7 \u05D1\u05D6\u05DE\u05DF \u05D0\u05DE\u05EA",
+  "Reaction Time (Touch Screen)": "\u05D6\u05DE\u05DF \u05EA\u05D2\u05D5\u05D1\u05D4 (\u05DE\u05E1\u05DA \u05DE\u05D2\u05E2)",
+  "Dwell Time (Touch Screen)": "\u05D6\u05DE\u05DF \u05DC\u05D7\u05D9\u05E6\u05D4 (\u05DE\u05E1\u05DA \u05DE\u05D2\u05E2)",
+  "Tremors (Device Gyroscope)": "\u05E8\u05E2\u05D9\u05D3\u05D5\u05EA (\u05D2\u05F3\u05D9\u05E8\u05D5\u05E1\u05E7\u05D5\u05E4)",
+  "Reaction Time Measured": "\u05D6\u05DE\u05DF \u05EA\u05D2\u05D5\u05D1\u05D4 \u05E0\u05DE\u05D3\u05D3",
+  "Micro-tremors Logged": "\u05DE\u05D9\u05E7\u05E8\u05D5-\u05E8\u05E2\u05D9\u05D3\u05D5\u05EA \u05E0\u05E8\u05E9\u05DE\u05D5",
+  "Touch Dwell Time": "\u05D6\u05DE\u05DF \u05DC\u05D7\u05D9\u05E6\u05D4",
+  "Deeper": "\u05E2\u05DE\u05D5\u05E7 \u05D9\u05D5\u05EA\u05E8",
+  "Perfect!": "\u05DE\u05D5\u05E9\u05DC\u05DD!",
+  "Flow": "\u05D6\u05E8\u05D9\u05DE\u05D4",
+  "Heavy Touch \u2794 Sensory Flattened": "\u05DE\u05D2\u05E2 \u05DB\u05D1\u05D3 \u2794 \u05D4\u05D2\u05D9\u05E8\u05D5\u05D9 \u05D4\u05D7\u05D5\u05E9\u05D9 \u05D4\u05D5\u05E7\u05DC",
+  "Relaxed Touch \u2794 Sensory Enriched": "\u05DE\u05D2\u05E2 \u05E8\u05D2\u05D5\u05E2 \u2794 \u05D4\u05E2\u05D5\u05E9\u05E8 \u05D4\u05D7\u05D5\u05E9\u05D9 \u05D2\u05D3\u05DC",
+  "Stress Detected \u2794 Pattern Simplified": "\u05D6\u05D5\u05D4\u05D4 \u05DC\u05D7\u05E5 \u2794 \u05D4\u05EA\u05D1\u05E0\u05D9\u05EA \u05D4\u05D5\u05E4\u05E9\u05D8\u05D4",
+  "Stress Detected \u2794 Pendulum Speed Decreased": "\u05D6\u05D5\u05D4\u05D4 \u05DC\u05D7\u05E5 \u2794 \u05DE\u05D4\u05D9\u05E8\u05D5\u05EA \u05D4\u05DE\u05D8\u05D5\u05D8\u05DC\u05EA \u05E4\u05D7\u05EA\u05D4",
+  "Stable Reaction Time \u2794 Pendulum Speed Decreased": "\u05D6\u05DE\u05DF \u05EA\u05D2\u05D5\u05D1\u05D4 \u05D9\u05E6\u05D9\u05D1 \u2794 \u05DE\u05D4\u05D9\u05E8\u05D5\u05EA \u05D4\u05DE\u05D8\u05D5\u05D8\u05DC\u05EA \u05E4\u05D7\u05EA\u05D4",
+  "Close": "\u05E1\u05D2\u05D9\u05E8\u05D4",
+  "Previous": "\u05D4\u05E7\u05D5\u05D3\u05DD",
+  "Next": "\u05D4\u05D1\u05D0",
+  "Back to dashboard": "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E1\u05DA \u05D4\u05D1\u05D9\u05EA",
+  "Demo controls \xB7 in the game, tap the left or right half, or use the \u2190 \u2192 keys \xB7 drag the faint slider on the right edge (or \u2191 \u2193) to fake stress": "\u05D1\u05E7\u05E8\u05D5\u05EA \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D1\u05DE\u05E9\u05D7\u05E7 \u05D4\u05E7\u05D9\u05E9\u05D5 \u05E2\u05DC \u05D4\u05D7\u05E6\u05D9 \u05D4\u05E9\u05DE\u05D0\u05DC\u05D9 \u05D0\u05D5 \u05D4\u05D9\u05DE\u05E0\u05D9, \u05D0\u05D5 \u05D4\u05E9\u05EA\u05DE\u05E9\u05D5 \u05D1\u05DE\u05E7\u05E9\u05D9\u05DD \u2190 \u2192 \xB7 \u05D2\u05E8\u05E8\u05D5 \u05D0\u05EA \u05D4\u05DE\u05D7\u05D5\u05D5\u05DF \u05D4\u05D3\u05D4\u05D5\u05D9 \u05D1\u05E7\u05E6\u05D4 \u05D4\u05D9\u05DE\u05E0\u05D9 (\u05D0\u05D5 \u2191 \u2193) \u05DB\u05D3\u05D9 \u05DC\u05D3\u05DE\u05D5\u05EA \u05DC\u05D7\u05E5"
+};
+const tr = (x) => LANG === "he" && HE[x] || x;
+const unitBpm = () => LANG === "he" ? "\u05E0\u05E9\u05D9\u05DE\u05D5\u05EA/\u05D3\u05E7\u05F3" : "BPM";
 const MIN_DURATION_MS = 2e3;
 const SESSION_SECONDS = typeof location !== "undefined" && location.hash === "#demo" ? 30 : 180;
 const SLOT_U = [0.04, 0.17, 0.3, 0.41, 0.59, 0.7, 0.83, 0.96];
@@ -706,7 +800,7 @@ function BackButton({ onClick }) {
   return /* @__PURE__ */ React.createElement("button", { className: "back-btn", onClick, "aria-label": "Back", title: "Back" }, /* @__PURE__ */ React.createElement("svg", { width: "22", height: "22", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M19 12H5M11 6l-6 6 6 6" })));
 }
 function VASLabels() {
-  return /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[14px] font-semibold px-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-calm" }, "Calm"), /* @__PURE__ */ React.createElement("span", { className: "text-stress" }, "Stressed"));
+  return /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[14px] font-semibold px-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-calm" }, tr("Calm")), /* @__PURE__ */ React.createElement("span", { className: "text-stress" }, tr("Stressed")));
 }
 const estimateRate = (vas, zen = 0) => Math.round(clamp(10 + 12 * (vas / 100) - 3 * (zen / 100), 7, 24));
 function BreathExercise({ label, rate, tag, onDone }) {
@@ -726,7 +820,7 @@ function BreathExercise({ label, rate, tag, onDone }) {
       clearTimeout(d);
     };
   }, []);
-  return /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex flex-col items-center justify-center gap-4 px-10" }, /* @__PURE__ */ React.createElement("p", { className: "text-[18px] font-semibold text-center", style: { opacity: captured ? 0 : 1, transition: "opacity .6s" } }, label), /* @__PURE__ */ React.createElement("div", { className: "relative flex items-center justify-center", style: { width: 200, height: 200 } }, /* @__PURE__ */ React.createElement("div", { className: "aura-ring aura-r3" }), /* @__PURE__ */ React.createElement("div", { className: "aura-ring aura-r2" }), /* @__PURE__ */ React.createElement("div", { className: "aura-ring aura-r1" }), /* @__PURE__ */ React.createElement("div", { className: "aura-core" }), /* @__PURE__ */ React.createElement("p", { className: "relative text-[16px] font-semibold text-center", style: { color: "#d9fff4", textShadow: "0 0 14px rgba(20,184,166,.7)" } }, captured ? /* @__PURE__ */ React.createElement("span", { className: "screen-in block leading-snug" }, tag, /* @__PURE__ */ React.createElement("br", null), /* @__PURE__ */ React.createElement("span", { className: "font-num text-[22px]" }, rate, " BPM")) : ph === 1 ? "Breathe out" : "Breathe in")), /* @__PURE__ */ React.createElement("p", { className: "text-center text-[13px] leading-snug text-gray-300 max-w-[420px]", style: { opacity: captured ? 0 : 0.85, transition: "opacity .6s" } }, "Please hold the device steady to measure your breathing rate using the gyroscope."));
+  return /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex flex-col items-center justify-center gap-4 px-10" }, /* @__PURE__ */ React.createElement("p", { className: "text-[18px] font-semibold text-center", style: { opacity: captured ? 0 : 1, transition: "opacity .6s" } }, tr(label)), /* @__PURE__ */ React.createElement("div", { className: "relative flex items-center justify-center", style: { width: 200, height: 200 } }, /* @__PURE__ */ React.createElement("div", { className: "aura-ring aura-r3" }), /* @__PURE__ */ React.createElement("div", { className: "aura-ring aura-r2" }), /* @__PURE__ */ React.createElement("div", { className: "aura-ring aura-r1" }), /* @__PURE__ */ React.createElement("div", { className: "aura-core" }), /* @__PURE__ */ React.createElement("p", { className: "relative text-[16px] font-semibold text-center", style: { color: "#d9fff4", textShadow: "0 0 14px rgba(20,184,166,.7)" } }, captured ? /* @__PURE__ */ React.createElement("span", { className: "screen-in block leading-snug" }, tr(tag), /* @__PURE__ */ React.createElement("br", null), /* @__PURE__ */ React.createElement("span", { className: "font-num text-[22px]" }, rate, " ", unitBpm())) : tr(ph === 1 ? "Breathe out" : "Breathe in"))), /* @__PURE__ */ React.createElement("p", { className: "text-center text-[13px] leading-snug text-gray-300 max-w-[420px]", style: { opacity: captured ? 0 : 0.85, transition: "opacity .6s" } }, tr("Please hold the device steady to measure your breathing rate using the gyroscope.")));
 }
 function PreCheckin({ value, setValue, onNext }) {
   const [touched, setTouched] = useState(false);
@@ -755,19 +849,20 @@ function PreCheckin({ value, setValue, onNext }) {
   if (phase === "breath") {
     return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement(BreathExercise, { label: "Breathe with the circle", tag: "Baseline captured:", rate: estimateRate(value, 0), onDone: () => onNext(estimateRate(value, 0)) }));
   }
-  return /* @__PURE__ */ React.createElement(Screen, { className: "wake" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex flex-col items-center justify-center px-10 gap-6" }, /* @__PURE__ */ React.createElement("h1", { className: "text-center text-[30px] leading-tight font-extrabold text-balance" }, "How are you feeling right now?"), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[560px]" }, /* @__PURE__ */ React.createElement(VASSlider, { value, onChange: setValue, onTouched: () => setTouched(true), label: "How are you feeling right now, from calm to stressed" }), /* @__PURE__ */ React.createElement(VASLabels, null)), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[280px]" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", disabled: !touched, onClick: onStart }, "Start"), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-center text-[13px] text-dim h-4" }, touched ? "" : "Move the slider to continue"))));
+  return /* @__PURE__ */ React.createElement(Screen, { className: "wake" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex flex-col items-center justify-center px-10 gap-6" }, /* @__PURE__ */ React.createElement("h1", { className: "text-center text-[30px] leading-tight font-extrabold text-balance" }, tr("How are you feeling right now?")), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[560px]" }, /* @__PURE__ */ React.createElement(VASSlider, { value, onChange: setValue, onTouched: () => setTouched(true), label: "How are you feeling right now, from calm to stressed" }), /* @__PURE__ */ React.createElement(VASLabels, null)), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[280px]" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", disabled: !touched, onClick: onStart }, tr("Start")), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-center text-[13px] text-dim h-4" }, touched ? "" : tr("Move the slider to continue")))));
 }
 const postRateFor = (preVas, maxZen) => estimateRate(preVas * (1 - 0.5 * (clamp(maxZen, 0, 100) / 100)), maxZen);
 function BreathingResults({ pre, post, onNext }) {
   const pct = pre ? Math.round(Math.abs((pre - post) / pre * 100)) : 0;
-  const verdict = post < pre ? `Respiratory rate decreased by ${pct}% (Parasympathetic Down-regulation achieved).` : post > pre ? `Respiratory rate increased by ${pct}% (Elevated Sympathetic Tone).` : "Respiratory rate stable (Baseline maintained).";
+  const he = LANG === "he";
+  const verdict = post < pre ? he ? `\u05E7\u05E6\u05D1 \u05D4\u05E0\u05E9\u05D9\u05DE\u05D4 \u05D9\u05E8\u05D3 \u05D1-${pct}% (\u05D4\u05D5\u05E9\u05D2\u05D4 \u05D4\u05E8\u05D2\u05E2\u05D4 \u05E4\u05D0\u05E8\u05D0\u05E1\u05D9\u05DE\u05E4\u05EA\u05D8\u05D9\u05EA).` : `Respiratory rate decreased by ${pct}% (Parasympathetic Down-regulation achieved).` : post > pre ? he ? `\u05E7\u05E6\u05D1 \u05D4\u05E0\u05E9\u05D9\u05DE\u05D4 \u05E2\u05DC\u05D4 \u05D1-${pct}% (\u05D8\u05D5\u05E0\u05D5\u05E1 \u05E1\u05D9\u05DE\u05E4\u05EA\u05D8\u05D9 \u05DE\u05D5\u05D2\u05D1\u05E8).` : `Respiratory rate increased by ${pct}% (Elevated Sympathetic Tone).` : he ? "\u05E7\u05E6\u05D1 \u05D4\u05E0\u05E9\u05D9\u05DE\u05D4 \u05D9\u05E6\u05D9\u05D1 (\u05E7\u05D5 \u05D4\u05D1\u05E1\u05D9\u05E1 \u05E0\u05E9\u05DE\u05E8)." : "Respiratory rate stable (Baseline maintained).";
   const nx = useRef(onNext);
   nx.current = onNext;
   useEffect(() => {
     const id = setTimeout(() => nx.current(), 6e3);
     return () => clearTimeout(id);
   }, []);
-  return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex items-center justify-center px-10" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-4 screen-in" }, /* @__PURE__ */ React.createElement("p", { className: "font-num text-[24px] font-semibold text-center" }, "Pre-Game: ", pre, " BPM ", /* @__PURE__ */ React.createElement("span", { className: "opacity-40 mx-2" }, "|"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-mint" }, "Post-Game: ", post, " BPM")), /* @__PURE__ */ React.createElement("p", { className: "text-center text-[16px] leading-snug max-w-[560px] font-semibold", style: { color: post < pre ? "#5ef2a0" : "#9aa3b8" } }, verdict))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary absolute", style: { right: 24, bottom: 16, width: 160 }, onClick: onNext }, "Continue"));
+  return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex items-center justify-center px-10" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-4 screen-in" }, /* @__PURE__ */ React.createElement("p", { className: "font-num text-[24px] font-semibold text-center" }, tr("Pre-Game:"), " ", pre, " ", unitBpm(), " ", /* @__PURE__ */ React.createElement("span", { className: "opacity-40 mx-2" }, "|"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-mint" }, tr("Post-Game:"), " ", post, " ", unitBpm())), /* @__PURE__ */ React.createElement("p", { className: "text-center text-[16px] leading-snug max-w-[560px] font-semibold", style: { color: post < pre ? "#5ef2a0" : "#9aa3b8" } }, verdict))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary absolute", style: { right: 24, bottom: 16, width: 160 }, onClick: onNext }, tr("Continue")));
 }
 function Calibration({ onDone }) {
   const [phase, setPhase] = useState("ready");
@@ -843,13 +938,13 @@ function Calibration({ onDone }) {
       className: "absolute top-1/2 flex flex-col items-center pointer-events-none",
       style: { left: `${xPct}%`, transform: "translate(-50%, -50%)", transition: "left .7s cubic-bezier(.2,.7,.2,1)", zIndex: 3, gap: 14 }
     },
-    /* @__PURE__ */ React.createElement("p", { className: "text-center text-[20px] leading-snug font-semibold flex items-end justify-center", style: { height: 56, maxWidth: 280 } }, label),
-    /* @__PURE__ */ React.createElement("div", { className: `relative calib-circle ${expect ? "calib-target" : ""} ${phase === "ready" || phase === "gyro" ? "calib-breathe" : ""}`, style: { width: 150, height: 150 } }, phase === "gyro" && /* @__PURE__ */ React.createElement("svg", { width: "150", height: "150", viewBox: "0 0 200 200", className: "absolute inset-0 -rotate-90", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "100", cy: "100", r: R, fill: "none", stroke: "rgba(143,224,200,.9)", strokeWidth: "8", strokeLinecap: "round", strokeDasharray: CIRC, strokeDashoffset: CIRC * (1 - pct) })), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex items-center justify-center text-center" }, phase === "ready" && /* @__PURE__ */ React.createElement("span", { className: "text-[20px] leading-snug font-bold" }, "Hold steady"), phase === "gyro" && /* @__PURE__ */ React.createElement("span", { className: "font-num text-[26px] font-bold text-mint" }, Math.round(pct * 100), "%"), expect && /* @__PURE__ */ React.createElement("span", { className: "calib-dot" }), phase === "done" && /* @__PURE__ */ React.createElement("svg", { width: "44", height: "44", viewBox: "0 0 24 24", fill: "none", stroke: "#8ff0c8", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M5 12.5l4.5 4.5L19 7.5" })))),
+    /* @__PURE__ */ React.createElement("p", { className: "text-center text-[20px] leading-snug font-semibold flex items-end justify-center", style: { height: 56, maxWidth: 280 } }, tr(label)),
+    /* @__PURE__ */ React.createElement("div", { className: `relative calib-circle ${expect ? "calib-target" : ""} ${phase === "ready" || phase === "gyro" ? "calib-breathe" : ""}`, style: { width: 150, height: 150 } }, phase === "gyro" && /* @__PURE__ */ React.createElement("svg", { width: "150", height: "150", viewBox: "0 0 200 200", className: "absolute inset-0 -rotate-90", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "100", cy: "100", r: R, fill: "none", stroke: "rgba(143,224,200,.9)", strokeWidth: "8", strokeLinecap: "round", strokeDasharray: CIRC, strokeDashoffset: CIRC * (1 - pct) })), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex items-center justify-center text-center" }, phase === "ready" && /* @__PURE__ */ React.createElement("span", { className: "text-[20px] leading-snug font-bold" }, tr("Hold steady")), phase === "gyro" && /* @__PURE__ */ React.createElement("span", { className: "font-num text-[26px] font-bold text-mint" }, Math.round(pct * 100), "%"), expect && /* @__PURE__ */ React.createElement("span", { className: "calib-dot" }), phase === "done" && /* @__PURE__ */ React.createElement("svg", { width: "44", height: "44", viewBox: "0 0 24 24", fill: "none", stroke: "#8ff0c8", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M5 12.5l4.5 4.5L19 7.5" })))),
     /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-center", style: { height: 56 } }, phase === "ready" && /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary pointer-events-auto", style: { width: 180 }, onClick: () => {
       Sound.ensure();
       Gyro.enable();
       setPhase("gyro");
-    } }, "Balance"))
+    } }, tr("Balance")))
   ));
 }
 const GARDEN_STEPS = ["Dark pool", "River stones", "Lotus", "Bonsai", "Fireflies", "Koi", "Moon"];
@@ -867,7 +962,7 @@ function EcoScene({ n }) {
 function InfoScreen({ onClose }) {
   const [i, setI] = useState(0);
   const H = ({ children }) => /* @__PURE__ */ React.createElement("p", { className: "text-[15px] font-bold text-mint" }, children);
-  const pages = [
+  const pagesEn = [
     {
       title: "What is the game?",
       body: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "The product is a therapeutic rhythm game (DTx) for PTSD and anxiety regulation, utilizing horizontal pendulum tracking to deliver calming bilateral stimulation (EMDR)."), /* @__PURE__ */ React.createElement("p", null, "The core mechanic is 'Inverse Pacing': as player accuracy increases, the game slows down and visuals expand, subconsciously guiding the nervous system into a relaxed state."), /* @__PURE__ */ React.createElement("p", null, "The algorithm monitors real-time stress via digital phenotyping (reaction time, touch area, and device tremors), dynamically adjusting tap complexity to prevent cognitive overload or boredom."), /* @__PURE__ */ React.createElement("p", null, "Passive Pre/Post-game measurements of breathing rate and anxiety (VAS) provide objective, scientific proof of nervous system regulation."))
@@ -889,13 +984,39 @@ function InfoScreen({ onClose }) {
       body: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "Regarding psychiatric concerns about supervision during use: Our distribution model is through clinics and therapists."), /* @__PURE__ */ React.createElement("p", null, "The therapist 'prescribes' the game to the patient as a lifeline between appointments. The patient plays safely at home, and the therapist receives the clinical data (Zen Meter and breathing rates) on their medical dashboard."), /* @__PURE__ */ React.createElement("p", null, "We are not removing the doctor from the equation\u2014we are giving them eyes outside the clinic."))
     }
   ];
+  const pagesHe = [
+    {
+      title: "\u05DE\u05D4\u05D5 \u05D4\u05DE\u05E9\u05D7\u05E7?",
+      body: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "\u05D4\u05DE\u05D5\u05E6\u05E8 \u05D4\u05D5\u05D0 \u05DE\u05E9\u05D7\u05E7 \u05E7\u05E6\u05D1 \u05D8\u05D9\u05E4\u05D5\u05DC\u05D9 (DTx) \u05DC\u05D5\u05D5\u05D9\u05E1\u05D5\u05EA \u05E4\u05D5\u05E1\u05D8-\u05D8\u05E8\u05D0\u05D5\u05DE\u05D4 (PTSD) \u05D5\u05D7\u05E8\u05D3\u05D4, \u05D4\u05DE\u05E9\u05EA\u05DE\u05E9 \u05D1\u05DE\u05E2\u05E7\u05D1 \u05D0\u05D7\u05E8 \u05DE\u05D8\u05D5\u05D8\u05DC\u05EA \u05D0\u05D5\u05E4\u05E7\u05D9\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E1\u05E4\u05E7 \u05D2\u05D9\u05E8\u05D5\u05D9 \u05D3\u05D5-\u05E6\u05D3\u05D3\u05D9 \u05DE\u05E8\u05D2\u05D9\u05E2 (EMDR)."), /* @__PURE__ */ React.createElement("p", null, "\u05DE\u05E0\u05D2\u05E0\u05D5\u05DF \u05D4\u05DC\u05D9\u05D1\u05D4 \u05D4\u05D5\u05D0 '\u05E7\u05E6\u05D1 \u05D4\u05E4\u05D5\u05DA': \u05DB\u05DB\u05DC \u05E9\u05D3\u05D9\u05D5\u05E7 \u05D4\u05E9\u05D7\u05E7\u05DF \u05E2\u05D5\u05DC\u05D4, \u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D0\u05D8 \u05D5\u05D4\u05D7\u05D6\u05D5\u05EA\u05D9\u05D5\u05EA \u05DE\u05EA\u05E8\u05D7\u05D1\u05EA, \u05D5\u05DE\u05D5\u05D1\u05D9\u05DC\u05D4 \u05D0\u05EA \u05DE\u05E2\u05E8\u05DB\u05EA \u05D4\u05E2\u05E6\u05D1\u05D9\u05DD \u05D1\u05E2\u05D3\u05D9\u05E0\u05D5\u05EA, \u05DE\u05EA\u05D7\u05EA \u05DC\u05E1\u05E3 \u05D4\u05DE\u05D5\u05D3\u05E2\u05D5\u05EA, \u05D0\u05DC \u05DE\u05E6\u05D1 \u05E8\u05D2\u05D5\u05E2."), /* @__PURE__ */ React.createElement("p", null, "\u05D4\u05D0\u05DC\u05D2\u05D5\u05E8\u05D9\u05EA\u05DD \u05DE\u05E0\u05D8\u05E8 \u05DC\u05D7\u05E5 \u05D1\u05D6\u05DE\u05DF \u05D0\u05DE\u05EA \u05D1\u05D0\u05DE\u05E6\u05E2\u05D5\u05EA \u05E4\u05E0\u05D5\u05D8\u05D9\u05E4\u05D9\u05E0\u05D2 \u05D3\u05D9\u05D2\u05D9\u05D8\u05DC\u05D9 (\u05D6\u05DE\u05DF \u05EA\u05D2\u05D5\u05D1\u05D4, \u05E9\u05D8\u05D7 \u05DE\u05D2\u05E2 \u05D5\u05E8\u05E2\u05D9\u05D3\u05D5\u05EA \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8), \u05D5\u05DE\u05EA\u05D0\u05D9\u05DD \u05D1\u05D0\u05D5\u05E4\u05DF \u05D3\u05D9\u05E0\u05DE\u05D9 \u05D0\u05EA \u05DE\u05D5\u05E8\u05DB\u05D1\u05D5\u05EA \u05D4\u05D4\u05E7\u05E9\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05DE\u05E0\u05D5\u05E2 \u05E2\u05D5\u05DE\u05E1 \u05E7\u05D5\u05D2\u05E0\u05D9\u05D8\u05D9\u05D1\u05D9 \u05D0\u05D5 \u05E9\u05E2\u05DE\u05D5\u05DD."), /* @__PURE__ */ React.createElement("p", null, "\u05DE\u05D3\u05D9\u05D3\u05D5\u05EA \u05E4\u05E1\u05D9\u05D1\u05D9\u05D5\u05EA \u05E9\u05DC \u05E7\u05E6\u05D1 \u05D4\u05E0\u05E9\u05D9\u05DE\u05D4 \u05D5\u05E9\u05DC \u05E8\u05DE\u05EA \u05D4\u05D7\u05E8\u05D3\u05D4 (VAS) \u05DC\u05E4\u05E0\u05D9 \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D5\u05D0\u05D7\u05E8\u05D9\u05D5 \u05DE\u05E1\u05E4\u05E7\u05D5\u05EA \u05D4\u05D5\u05DB\u05D7\u05D4 \u05D0\u05D5\u05D1\u05D9\u05D9\u05E7\u05D8\u05D9\u05D1\u05D9\u05EA \u05D5\u05DE\u05D3\u05E2\u05D9\u05EA \u05DC\u05D5\u05D5\u05D9\u05E1\u05D5\u05EA \u05DE\u05E2\u05E8\u05DB\u05EA \u05D4\u05E2\u05E6\u05D1\u05D9\u05DD."))
+    },
+    {
+      title: "\u05D0\u05D9\u05DA \u05D6\u05D4 \u05E2\u05D5\u05D1\u05D3? (\u05D1\u05D9\u05D5\u05E4\u05D9\u05D3\u05D1\u05E7 \u05D1\u05DE\u05E2\u05D2\u05DC \u05E1\u05D2\u05D5\u05E8)",
+      body: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "\u05D4\u05DE\u05E2\u05E8\u05DB\u05EA \u05E4\u05D5\u05E2\u05DC\u05EA \u05DB\u05D1\u05D9\u05D5\u05E4\u05D9\u05D3\u05D1\u05E7 \u05D1\u05DE\u05E2\u05D2\u05DC \u05E1\u05D2\u05D5\u05E8. \u05DB\u05DC \u05E9\u05D9\u05E0\u05D5\u05D9 \u05D0\u05D5 \u05D4\u05EA\u05D9\u05D9\u05E6\u05D1\u05D5\u05EA \u05D1\u05DE\u05D3\u05D3\u05D9\u05DD \u05D4\u05E7\u05D9\u05E0\u05DE\u05D8\u05D9\u05D9\u05DD \u05DE\u05EA\u05D5\u05E8\u05D2\u05DE\u05D9\u05DD \u05DE\u05D9\u05D3 \u05DC\u05E9\u05D9\u05E0\u05D5\u05D9 \u05D1\u05E2\u05D5\u05DE\u05E1 \u05D4\u05E7\u05D5\u05D2\u05E0\u05D9\u05D8\u05D9\u05D1\u05D9 \u05D5\u05D1\u05D2\u05D9\u05E8\u05D5\u05D9 \u05D4\u05D7\u05D5\u05E9\u05D9 \u05E9\u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D9\u05D9\u05E6\u05E8."), /* @__PURE__ */ React.createElement(H, null, "\u05D6\u05DE\u05DF \u05EA\u05D2\u05D5\u05D1\u05D4 (\u05DE\u05D9\u05E7\u05D5\u05D3 \u05D5\u05E1\u05E0\u05DB\u05E8\u05D5\u05DF):"), /* @__PURE__ */ React.createElement("p", null, "\u05DB\u05D0\u05E9\u05E8 \u05D6\u05DE\u05E0\u05D9 \u05D4\u05EA\u05D2\u05D5\u05D1\u05D4 \u05E2\u05E7\u05D1\u05D9\u05D9\u05DD \u05D5\u05DE\u05D3\u05D5\u05D9\u05E7\u05D9\u05DD, \u05D4\u05DE\u05E2\u05E8\u05DB\u05EA \u05DE\u05E4\u05E2\u05D9\u05DC\u05D4 '\u05E7\u05E6\u05D1 \u05D4\u05E4\u05D5\u05DA': \u05DE\u05D4\u05D9\u05E8\u05D5\u05EA \u05D4\u05DE\u05D8\u05D5\u05D8\u05DC\u05EA \u05E4\u05D5\u05D7\u05EA\u05EA \u05D1\u05D4\u05D3\u05E8\u05D2\u05D4 \u05D5\u05DE\u05D5\u05E9\u05DB\u05EA \u05D0\u05D9\u05EA\u05D4 \u05D0\u05EA \u05DE\u05E2\u05E8\u05DB\u05EA \u05D4\u05E2\u05E6\u05D1\u05D9\u05DD \u05E9\u05DC \u05D4\u05DE\u05D8\u05D5\u05E4\u05DC \u05DC\u05D4\u05D0\u05D8 (\u05D4\u05D9\u05E1\u05D7\u05E4\u05D5\u05EA, Entrainment). \u05D1\u05DE\u05E7\u05D1\u05D9\u05DC, \u05D0\u05DC\u05D2\u05D5\u05E8\u05D9\u05EA\u05DD '\u05E6\u05E4\u05D9\u05E4\u05D5\u05EA \u05D4\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA' \u05DE\u05E2\u05DC\u05D4 \u05D0\u05EA \u05DE\u05D5\u05E8\u05DB\u05D1\u05D5\u05EA \u05D4\u05D4\u05E7\u05E9\u05D5\u05EA. \u05D0\u05DD \u05D6\u05DE\u05E0\u05D9 \u05D4\u05EA\u05D2\u05D5\u05D1\u05D4 \u05D4\u05D5\u05E4\u05DB\u05D9\u05DD \u05DC\u05D0 \u05D9\u05E6\u05D9\u05D1\u05D9\u05DD, \u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05E4\u05E9\u05D8 \u05DE\u05D9\u05D3 \u05D0\u05EA \u05D4\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA \u05D1\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05D8\u05E8\u05D5\u05E0\u05D5\u05DD \u05D1\u05E1\u05D9\u05E1\u05D9 \u05DB\u05D3\u05D9 \u05DC\u05DE\u05E0\u05D5\u05E2 \u05EA\u05E1\u05DB\u05D5\u05DC."))
+    },
+    {
+      title: "\u05E2\u05D5\u05E8\u05E8\u05D5\u05EA \u05E4\u05D9\u05D6\u05D9\u05EA \u05D5\u05E8\u05E2\u05D9\u05D3\u05D5\u05EA",
+      body: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(H, null, "\u05D6\u05DE\u05DF \u05DC\u05D7\u05D9\u05E6\u05D4 \u05D5\u05E9\u05D8\u05D7 \u05DE\u05D2\u05E2 (\u05E2\u05D5\u05E8\u05E8\u05D5\u05EA):"), /* @__PURE__ */ React.createElement("p", null, "\u05D0\u05D3\u05DD \u05D7\u05E8\u05D3 '\u05DE\u05D5\u05E2\u05DA' \u05D0\u05EA \u05D4\u05DE\u05E1\u05DA. \u05D4\u05E7\u05E9\u05D4 \u05E7\u05E6\u05E8\u05D4 \u05D5\u05E7\u05DC\u05D4 (\u05D4\u05DE\u05E2\u05D9\u05D3\u05D4 \u05E2\u05DC \u05E8\u05D5\u05D2\u05E2) \u05E4\u05D5\u05EA\u05D7\u05EA \u05D0\u05EA '\u05D4\u05E2\u05D5\u05E9\u05E8 \u05D4\u05D7\u05D5\u05E9\u05D9': \u05E4\u05E1 \u05D4\u05E7\u05D5\u05DC \u05D4\u05E2\u05D3\u05D9\u05DF \u05DE\u05E2\u05DE\u05D9\u05E7 \u05D1\u05D4\u05D3, \u05D5\u05E9\u05D5\u05D1\u05DC \u05D4\u05D0\u05D5\u05E8 \u05DE\u05EA\u05E8\u05D7\u05D1 \u05DC\u05D9\u05E8\u05D5\u05E7-\u05DE\u05E0\u05D8\u05D4 \u05D6\u05D5\u05D4\u05E8. \u05DE\u05D2\u05E2 \u05DB\u05D1\u05D3 \u05D5\u05DE\u05DE\u05D5\u05E9\u05DA \u05DE\u05E2\u05D9\u05D3 \u05E9\u05D4\u05DE\u05D8\u05D5\u05E4\u05DC \u05DE\u05D5\u05E6\u05E3, \u05D5\u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D2\u05D9\u05D1 \u05D1\u05E9\u05D9\u05D8\u05D5\u05D7 \u05D7\u05D5\u05E9\u05D9 \u05E9\u05DC \u05D4\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4 \u05D5\u05D4\u05D7\u05D6\u05D5\u05EA\u05D9\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05D4\u05E4\u05D7\u05D9\u05EA \u05E2\u05D5\u05DE\u05E1."), /* @__PURE__ */ React.createElement(H, null, "\u05E8\u05E2\u05D9\u05D3\u05D5\u05EA \u05D4\u05D2\u05F3\u05D9\u05E8\u05D5\u05E1\u05E7\u05D5\u05E4 (\u05E2\u05D5\u05E8\u05E8\u05D5\u05EA \u05D9\u05EA\u05E8):"), /* @__PURE__ */ React.createElement("p", null, "\u05DE\u05D5\u05D3\u05D3 \u05E2\u05D5\u05E8\u05E8\u05D5\u05EA \u05D9\u05EA\u05E8 \u05D1\u05D0\u05DE\u05E6\u05E2\u05D5\u05EA \u05E8\u05E2\u05D9\u05D3\u05D5\u05EA \u05D9\u05D3\u05D9\u05D9\u05DD. \u05DB\u05DC \u05E2\u05D5\u05D3 \u05D4\u05D9\u05D3\u05D9\u05D9\u05DD \u05D9\u05E6\u05D9\u05D1\u05D5\u05EA, \u05DE\u05D3 \u05D4\u05D6\u05DF \u05DE\u05EA\u05DE\u05DC\u05D0 \u05DC\u05E2\u05D1\u05E8 \u05D4\u05E9\u05D9\u05D0 \u05D4\u05D8\u05D9\u05E4\u05D5\u05DC\u05D9 (\u05D0\u05E4\u05E7\u05D8 \u05D0\u05D5\u05E4\u05E7 \u05D4\u05DE\u05D9\u05DD). \u05D0\u05DD \u05D4\u05D2\u05F3\u05D9\u05E8\u05D5\u05E1\u05E7\u05D5\u05E4 \u05DE\u05D6\u05D4\u05D4 \u05EA\u05E0\u05D5\u05E2\u05D5\u05EA \u05E4\u05EA\u05D0\u05D5\u05DE\u05D9\u05D5\u05EA \u05D0\u05D5 \u05D6\u05D9\u05E0\u05D5\u05E7\u05D9 \u05E8\u05E2\u05D3, \u05DE\u05D5\u05E4\u05E2\u05DC\u05EA '\u05D3\u05D4-\u05D0\u05E1\u05E7\u05DC\u05E6\u05D9\u05D4': \u05DE\u05D3 \u05D4\u05D6\u05DF \u05E0\u05E2\u05E6\u05E8, \u05D5\u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05E4\u05D7\u05D9\u05EA \u05DE\u05D9\u05D3 \u05D0\u05EA \u05DB\u05DC \u05D4\u05E2\u05D5\u05DE\u05E1 \u05D4\u05D7\u05D6\u05D5\u05EA\u05D9 \u05D5\u05D4\u05DE\u05D5\u05D8\u05D5\u05E8\u05D9, \u05D5\u05DE\u05D0\u05E4\u05E9\u05E8 \u05DC\u05DE\u05D8\u05D5\u05E4\u05DC \u05DC\u05D4\u05EA\u05D0\u05E8\u05D2\u05DF \u05DE\u05D7\u05D3\u05E9 \u05D1\u05DC\u05D9 \u05DB\u05D9\u05E9\u05DC\u05D5\u05DF \u05D5\u05D1\u05DC\u05D9 \u05DE\u05E1\u05DB\u05D9 Game Over."))
+    },
+    {
+      title: "\u05D4\u05D0\u05E8\u05E7\u05D4 \u05D5\u05D4\u05E8\u05D2\u05E2\u05D4",
+      body: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "\u05D0\u05D9\u05E0\u05E0\u05D5 \u05DE\u05D7\u05DC\u05D9\u05E4\u05D9\u05DD \u05D8\u05D9\u05E4\u05D5\u05DC \u05E4\u05E1\u05D9\u05DB\u05D5\u05DC\u05D5\u05D2\u05D9 \u05D5\u05D0\u05D9\u05E0\u05E0\u05D5 \u05E2\u05D5\u05E1\u05E7\u05D9\u05DD \u05D1\u05E2\u05D9\u05D1\u05D5\u05D3 \u05D8\u05E8\u05D0\u05D5\u05DE\u05D4 \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4. \u05D0\u05E0\u05D5 \u05DE\u05E1\u05E4\u05E7\u05D9\u05DD \u05DB\u05DC\u05D9 \u05D8\u05E7\u05D8\u05D9 \u05DC'\u05D4\u05D0\u05E8\u05E7\u05D4' \u05D1\u05D6\u05DE\u05DF \u05DE\u05E6\u05D5\u05E7\u05D4 \u05D7\u05E8\u05D9\u05E4\u05D4."), /* @__PURE__ */ React.createElement("p", null, "\u05D0\u05E0\u05D5 \u05DE\u05E9\u05EA\u05DE\u05E9\u05D9\u05DD \u05D1\u05D2\u05D9\u05E8\u05D5\u05D9 \u05D3\u05D5-\u05E6\u05D3\u05D3\u05D9 \u05DC\u05D0 \u05DB\u05D3\u05D9 \u05DC\u05E2\u05D5\u05E8\u05E8 \u05D6\u05D9\u05DB\u05E8\u05D5\u05E0\u05D5\u05EA, \u05D0\u05DC\u05D0 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05E8\u05D2\u05D9\u05E2 \u05D0\u05EA \u05D4\u05D0\u05DE\u05D9\u05D2\u05D3\u05DC\u05D4 \u05D1\u05D0\u05DE\u05E6\u05E2\u05D5\u05EA \u05D4\u05E4\u05E8\u05E2\u05EA \u05DE\u05E9\u05D9\u05DE\u05D4 \u05DB\u05E4\u05D5\u05DC\u05D4 (Dual-Task Interference)."), /* @__PURE__ */ React.createElement("p", null, "\u05D4\u05E9\u05D9\u05DE\u05D5\u05E9 \u05D1\u05D8\u05D5\u05D7 \u05D1\u05D0\u05D5\u05E4\u05DF \u05E2\u05E6\u05DE\u05D0\u05D9, \u05D1\u05D3\u05D5\u05DE\u05D4 \u05DC\u05E4\u05EA\u05E8\u05D5\u05E0\u05D5\u05EA \u05E7\u05D9\u05D9\u05DE\u05D9\u05DD \u05DB\u05DE\u05D5 \u05DE\u05D3\u05D9\u05D8\u05E6\u05D9\u05D4, \u05EA\u05E8\u05D2\u05D9\u05DC\u05D9 \u05E0\u05E9\u05D9\u05DE\u05D4 \u05DE\u05E8\u05D2\u05D9\u05E2\u05D9\u05DD \u05D0\u05D5 '\u05D7\u05D9\u05D1\u05D5\u05E7 \u05D4\u05E4\u05E8\u05E4\u05E8'."))
+    },
+    {
+      title: "\u05E4\u05D9\u05E7\u05D5\u05D7 \u05E7\u05DC\u05D9\u05E0\u05D9 \u05D5\u05DE\u05D5\u05D3\u05DC B2B2C",
+      body: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "\u05D1\u05E0\u05D5\u05D2\u05E2 \u05DC\u05D7\u05E9\u05E9\u05D5\u05EA \u05E4\u05E1\u05D9\u05DB\u05D9\u05D0\u05D8\u05E8\u05D9\u05D9\u05DD \u05DC\u05D2\u05D1\u05D9 \u05E4\u05D9\u05E7\u05D5\u05D7 \u05D1\u05D6\u05DE\u05DF \u05D4\u05E9\u05D9\u05DE\u05D5\u05E9: \u05DE\u05D5\u05D3\u05DC \u05D4\u05D4\u05E4\u05E6\u05D4 \u05E9\u05DC\u05E0\u05D5 \u05D4\u05D5\u05D0 \u05D3\u05E8\u05DA \u05DE\u05E8\u05E4\u05D0\u05D5\u05EA \u05D5\u05DE\u05D8\u05E4\u05DC\u05D9\u05DD."), /* @__PURE__ */ React.createElement("p", null, "\u05D4\u05DE\u05D8\u05E4\u05DC '\u05E8\u05D5\u05E9\u05DD' \u05D0\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DE\u05D8\u05D5\u05E4\u05DC \u05DB\u05E2\u05D5\u05D2\u05DF \u05D1\u05D9\u05DF \u05D4\u05E4\u05D2\u05D9\u05E9\u05D5\u05EA. \u05D4\u05DE\u05D8\u05D5\u05E4\u05DC \u05DE\u05E9\u05D7\u05E7 \u05D1\u05D1\u05D8\u05D7\u05D4 \u05D1\u05D1\u05D9\u05EA, \u05D5\u05D4\u05DE\u05D8\u05E4\u05DC \u05DE\u05E7\u05D1\u05DC \u05D0\u05EA \u05D4\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u05D4\u05E7\u05DC\u05D9\u05E0\u05D9\u05D9\u05DD (\u05DE\u05D3 \u05D4\u05D6\u05DF \u05D5\u05E7\u05E6\u05D1\u05D9 \u05E0\u05E9\u05D9\u05DE\u05D4) \u05D1\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4 \u05D4\u05E8\u05E4\u05D5\u05D0\u05D9 \u05E9\u05DC\u05D5."), /* @__PURE__ */ React.createElement("p", null, "\u05D0\u05D9\u05E0\u05E0\u05D5 \u05DE\u05D5\u05E6\u05D9\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E8\u05D5\u05E4\u05D0 \u05DE\u05D4\u05DE\u05E9\u05D5\u05D5\u05D0\u05D4 \u2014 \u05D0\u05E0\u05D5 \u05E0\u05D5\u05EA\u05E0\u05D9\u05DD \u05DC\u05D5 \u05E2\u05D9\u05E0\u05D9\u05D9\u05DD \u05DE\u05D7\u05D5\u05E5 \u05DC\u05DE\u05E8\u05E4\u05D0\u05D4."))
+    }
+  ];
+  const pages = LANG === "he" ? pagesHe : pagesEn;
   const p = pages[i];
   const last = i === pages.length - 1;
-  return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex flex-col px-9 pt-4 pb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ React.createElement("p", { className: "font-num text-[11px] text-dim" }, "About the game \xB7 ", i + 1, "/", pages.length), /* @__PURE__ */ React.createElement("button", { className: "info-close", onClick: onClose }, "Close")), /* @__PURE__ */ React.createElement("h1", { className: "text-[22px] leading-tight font-extrabold mt-1.5" }, p.title), /* @__PURE__ */ React.createElement("div", { key: i, className: "screen-in mt-2 flex-1 min-h-0 overflow-y-auto pr-2 text-[14px] leading-relaxed text-gray-200 space-y-2.5" }, p.body), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mt-3" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-soft", style: { width: 130 }, disabled: i === 0, onClick: () => setI(i - 1) }, "Previous"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2", "aria-hidden": "true" }, pages.map((_, k) => /* @__PURE__ */ React.createElement("span", { key: k, style: { width: 8, height: 8, borderRadius: "50%", background: k === i ? C.mint : "rgba(150,180,240,.3)" } }))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", style: { width: last ? 190 : 130 }, onClick: () => last ? onClose() : setI(i + 1) }, last ? "Back to dashboard" : "Next"))));
+  return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex flex-col px-9 pt-4 pb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ React.createElement("p", { className: "font-num text-[11px] text-dim" }, tr("About the game"), " \xB7 ", i + 1, "/", pages.length), /* @__PURE__ */ React.createElement("button", { className: "info-close", onClick: onClose }, tr("Close"))), /* @__PURE__ */ React.createElement("h1", { className: "text-[22px] leading-tight font-extrabold mt-1.5" }, p.title), /* @__PURE__ */ React.createElement("div", { key: i, className: "screen-in mt-2 flex-1 min-h-0 overflow-y-auto pr-2 text-[14px] leading-relaxed text-gray-200 space-y-2.5" }, p.body), /* @__PURE__ */ React.createElement("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener noreferrer", className: "privacy-link", style: { alignSelf: "flex-end", width: 130, textAlign: "center", marginTop: 8, fontSize: 13, fontWeight: 600, color: C.mint, textDecoration: "underline", textUnderlineOffset: 3 } }, tr("Privacy policy")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mt-3" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-soft", style: { width: 130 }, disabled: i === 0, onClick: () => setI(i - 1) }, tr("Previous")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2", "aria-hidden": "true" }, pages.map((_, k) => /* @__PURE__ */ React.createElement("span", { key: k, style: { width: 8, height: 8, borderRadius: "50%", background: k === i ? C.mint : "rgba(150,180,240,.3)" } }))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", style: { width: last ? 190 : 130 }, onClick: () => last ? onClose() : setI(i + 1) }, tr(last ? "Back to dashboard" : "Next")))));
 }
-function Dashboard({ sessions, onStart, onSOS, onInfo, onDemoAdd, onReset }) {
+function LangToggle({ lang, onToggle }) {
+  return /* @__PURE__ */ React.createElement("button", { className: "lang-btn", onClick: onToggle, "aria-label": lang === "he" ? "Switch language to English" : "\u05D4\u05D7\u05DC\u05E4\u05EA \u05E9\u05E4\u05D4 \u05DC\u05E2\u05D1\u05E8\u05D9\u05EA", title: "EN / HE" }, /* @__PURE__ */ React.createElement("span", { className: lang === "en" ? "on" : "" }, "EN"), /* @__PURE__ */ React.createElement("span", { className: lang === "he" ? "on" : "" }, "HE"));
+}
+function Dashboard({ sessions, lang, onLang, onStart, onSOS, onInfo, onDemoAdd, onReset }) {
   const n = Math.min(sessions, 7);
-  return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex" }, /* @__PURE__ */ React.createElement("div", { className: "relative shrink-0", style: { width: "46%" } }, /* @__PURE__ */ React.createElement("p", { className: "absolute top-4 inset-x-0 text-center font-num text-[11px] tracking-[.06em] text-dim", style: { zIndex: 2 } }, "Zen garden ", n, "/7", n > 0 ? ` \xB7 ${GARDEN_STEPS[n - 1]}` : ""), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pt-8 pb-1" }, /* @__PURE__ */ React.createElement(EcoScene, { n })), n === 0 && /* @__PURE__ */ React.createElement("p", { className: "absolute inset-x-8 top-1/2 text-center text-[14px] leading-snug text-dim" }, "Your garden begins after your first game.")), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0 flex flex-col justify-center items-center pr-10 pl-2" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-green", style: { maxWidth: 260 }, onClick: onStart, "aria-label": "Start game" }, "Start game"))), /* @__PURE__ */ React.createElement(SOSButton, { onClick: onSOS }), /* @__PURE__ */ React.createElement("button", { className: "info-btn", onClick: onInfo, "aria-label": "About the game" }, /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "9" }), /* @__PURE__ */ React.createElement("path", { d: "M12 11v6M12 7.5v.01" })), "About the game"), /* @__PURE__ */ React.createElement("div", { className: "absolute right-4 bottom-2 flex gap-3 text-[11px] text-dim opacity-40", style: { zIndex: 6 } }, /* @__PURE__ */ React.createElement("button", { className: "underline underline-offset-2", onClick: onDemoAdd }, "demo: +1 game"), /* @__PURE__ */ React.createElement("button", { className: "underline underline-offset-2", onClick: onReset }, "reset")));
+  return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex" }, /* @__PURE__ */ React.createElement("div", { className: "relative shrink-0", style: { width: "46%" } }, /* @__PURE__ */ React.createElement("p", { className: "absolute top-4 inset-x-0 text-center font-num text-[11px] tracking-[.06em] text-dim", style: { zIndex: 2 } }, tr("Zen garden"), " ", n, "/7", n > 0 ? ` \xB7 ${tr(GARDEN_STEPS[n - 1])}` : ""), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pt-8 pb-1" }, /* @__PURE__ */ React.createElement(EcoScene, { n })), n === 0 && /* @__PURE__ */ React.createElement("p", { className: "absolute inset-x-8 top-1/2 text-center text-[14px] leading-snug text-dim" }, tr("Your garden begins after your first game."))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0 flex flex-col justify-center items-center pr-10 pl-2" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-green", style: { maxWidth: 260 }, onClick: onStart, "aria-label": "Start game" }, tr("Start game")))), /* @__PURE__ */ React.createElement(SOSButton, { onClick: onSOS }), /* @__PURE__ */ React.createElement(LangToggle, { lang, onToggle: onLang }), /* @__PURE__ */ React.createElement("button", { className: "info-btn", onClick: onInfo, "aria-label": "About the game" }, /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "9" }), /* @__PURE__ */ React.createElement("path", { d: "M12 11v6M12 7.5v.01" })), tr("About the game")), /* @__PURE__ */ React.createElement("div", { className: "absolute right-4 bottom-2 flex gap-3 text-[11px] text-dim opacity-40", style: { zIndex: 6 } }, /* @__PURE__ */ React.createElement("button", { className: "underline underline-offset-2", onClick: onDemoAdd }, "demo: +1 game"), /* @__PURE__ */ React.createElement("button", { className: "underline underline-offset-2", onClick: onReset }, "reset")));
 }
 const WARRIOR_IMG = window.WARRIOR_IMG || "";
 const WARRIOR_AR = window.WARRIOR_AR || 1.27;
@@ -918,7 +1039,7 @@ function Reward({ res, prevZen, onFinish }) {
   const blur = (1 - zen / 100) * 20;
   const cur = res.timeToZen;
   const improved = cur != null && prevZen != null && cur < prevZen;
-  return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex flex-col items-center justify-center px-8 py-4 gap-3" }, improved && /* @__PURE__ */ React.createElement("p", { className: "text-center text-[15px] leading-snug font-semibold max-w-[640px] text-balance" }, `The previous day, it took you ${prevZen} seconds to reach calm. Today, it took you ${cur} seconds. Your nervous system is getting stronger.`), /* @__PURE__ */ React.createElement("div", { className: "flex flex-row items-center justify-center gap-10 w-full" }, /* @__PURE__ */ React.createElement("div", { className: "reward-frame relative inline-flex overflow-hidden shrink-0 max-h-64" }, WARRIOR_IMG && /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(Screen, null, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-h-0 flex flex-col items-center justify-center px-8 py-4 gap-3" }, improved && /* @__PURE__ */ React.createElement("p", { className: "text-center text-[15px] leading-snug font-semibold max-w-[640px] text-balance" }, LANG === "he" ? `\u05D1\u05D9\u05D5\u05DD \u05D4\u05E7\u05D5\u05D3\u05DD \u05DC\u05E7\u05D7 \u05DC\u05DA ${prevZen} \u05E9\u05E0\u05D9\u05D5\u05EA \u05DC\u05D4\u05D2\u05D9\u05E2 \u05DC\u05E8\u05D5\u05D2\u05E2. \u05D4\u05D9\u05D5\u05DD \u05D6\u05D4 \u05DC\u05E7\u05D7 ${cur} \u05E9\u05E0\u05D9\u05D5\u05EA. \u05DE\u05E2\u05E8\u05DB\u05EA \u05D4\u05E2\u05E6\u05D1\u05D9\u05DD \u05E9\u05DC\u05DA \u05E0\u05E2\u05E9\u05D9\u05EA \u05D7\u05D6\u05E7\u05D4 \u05D9\u05D5\u05EA\u05E8.` : `The previous day, it took you ${prevZen} seconds to reach calm. Today, it took you ${cur} seconds. Your nervous system is getting stronger.`), /* @__PURE__ */ React.createElement("div", { className: "flex flex-row items-center justify-center gap-10 w-full" }, /* @__PURE__ */ React.createElement("div", { className: "reward-frame relative inline-flex overflow-hidden shrink-0 max-h-64" }, WARRIOR_IMG && /* @__PURE__ */ React.createElement(
     "img",
     {
       src: WARRIOR_IMG,
@@ -926,14 +1047,14 @@ function Reward({ res, prevZen, onFinish }) {
       className: "max-h-64 max-w-xs object-contain block",
       style: { filter: `blur(${reveal ? blur : 22}px)`, transform: "scale(1.08)", transition: "filter 3s ease-out" }
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "text-left leading-snug transition-opacity duration-1000", style: { opacity: showQ ? 1 : 0, maxWidth: 330, fontFamily: "var(--font-ui)" } }, /* @__PURE__ */ React.createElement("p", { className: "text-[16px] font-semibold" }, quote.text), /* @__PURE__ */ React.createElement("p", { className: "text-[13px] text-dim mt-1.5" }, "- ", quote.by), /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-lg px-3 py-2 font-num text-[11px] leading-relaxed", style: { background: "rgba(6,14,26,.6)", border: "1px solid rgba(94,242,160,.28)", color: "#7ff0b4" } }, /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-dim mb-0.5" }, "Clinical report"), /* @__PURE__ */ React.createElement("p", { className: "flex flex-wrap gap-x-2" }, /* @__PURE__ */ React.createElement("span", null, "Avg reaction time: ", res.hits ? res.avgAbsRtMs : "-", " ms"), /* @__PURE__ */ React.createElement("span", { className: "opacity-50" }, "|"), /* @__PURE__ */ React.createElement("span", null, "Tremors: ", res.tremorTrend || "No sensor data"), /* @__PURE__ */ React.createElement("span", { className: "opacity-50" }, "|"), /* @__PURE__ */ React.createElement("span", null, "Stress phenotype: ", res.stressTrend || "Steady")))))), /* @__PURE__ */ React.createElement(SOSButton, { onClick: () => onFinish(true) }), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "text-left leading-snug transition-opacity duration-1000", style: { opacity: showQ ? 1 : 0, maxWidth: 330, fontFamily: "var(--font-ui)" } }, /* @__PURE__ */ React.createElement("p", { className: "text-[16px] font-semibold" }, tr(quote.text)), /* @__PURE__ */ React.createElement("p", { className: "text-[13px] text-dim mt-1.5" }, "- ", tr(quote.by)), /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-lg px-3 py-2 font-num text-[11px] leading-relaxed", style: { background: "rgba(6,14,26,.6)", border: "1px solid rgba(94,242,160,.28)", color: "#7ff0b4" } }, /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-dim mb-0.5" }, tr("Clinical report")), /* @__PURE__ */ React.createElement("p", { className: "flex flex-wrap gap-x-2" }, /* @__PURE__ */ React.createElement("span", null, tr("Avg reaction time"), ": ", res.hits ? res.avgAbsRtMs : "-", " ms"), /* @__PURE__ */ React.createElement("span", { className: "opacity-50" }, "|"), /* @__PURE__ */ React.createElement("span", null, tr("Tremors"), ": ", tr(res.tremorTrend || "No sensor data")), /* @__PURE__ */ React.createElement("span", { className: "opacity-50" }, "|"), /* @__PURE__ */ React.createElement("span", null, tr("Stress phenotype"), ": ", tr(res.stressTrend || "Steady"))))))), /* @__PURE__ */ React.createElement(SOSButton, { onClick: () => onFinish(true) }), /* @__PURE__ */ React.createElement(
     "a",
     {
       className: "absolute top-4 right-4 text-gray-400 hover:text-green-500 cursor-pointer",
       style: { zIndex: 6 },
       target: "_blank",
       rel: "noopener noreferrer",
-      href: "https://api.whatsapp.com/send?text=I%20just%20completed%20a%20clinical%20Zen%20session.%20My%20nervous%20system%20is%20regulated!",
+      href: LANG === "he" ? "https://api.whatsapp.com/send?text=" + encodeURIComponent("\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9 \u05E2\u05DB\u05E9\u05D9\u05D5 \u05DE\u05E4\u05D2\u05E9 \u05D6\u05DF \u05E7\u05DC\u05D9\u05E0\u05D9. \u05DE\u05E2\u05E8\u05DB\u05EA \u05D4\u05E2\u05E6\u05D1\u05D9\u05DD \u05E9\u05DC\u05D9 \u05DE\u05D5\u05D5\u05E1\u05EA\u05EA!") : "https://api.whatsapp.com/send?text=I%20just%20completed%20a%20clinical%20Zen%20session.%20My%20nervous%20system%20is%20regulated!",
       "aria-label": "Share on WhatsApp",
       title: "Share"
     },
@@ -953,8 +1074,8 @@ function SOS({ onBack }) {
       className: "rounded-full breath-core flex items-center justify-center text-center text-[18px] font-semibold leading-snug",
       style: { width: 150, height: 150, transform: `scale(${inhale ? 1.1 : 0.74})`, transition: `transform ${inhale ? 4 : 6}s ease-in-out` }
     },
-    inhale ? "Breathe in..." : "Breathe out"
-  ))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0 flex flex-col justify-center gap-3 pl-4 pr-10 overflow-y-auto py-6" }, /* @__PURE__ */ React.createElement("h1", { className: "text-[24px] font-extrabold" }, "Grounding Exercise"), /* @__PURE__ */ React.createElement("p", { className: "text-[15px] text-[#c9c4f0]" }, "In for 4, out for 6. Let your shoulders drop."), open && /* @__PURE__ */ React.createElement("div", { className: "card p-3 text-[14px] leading-snug text-left" }, open === "therapist" ? "Your therapist\u2019s number appears here once your clinic links your account." : "Israel: Eran 1201 (24/7 emotional first aid). Emergency: 101 (Magen David Adom) or 100 (police). Replace with your local line in a real build."), /* @__PURE__ */ React.createElement("button", { className: "btn btn-ghost", onClick: () => setOpen(open === "therapist" ? null : "therapist") }, "Call Therapist"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-ghost", onClick: () => setOpen(open === "hotline" ? null : "hotline") }, "Emergency Hotline"), /* @__PURE__ */ React.createElement("div", { className: "mt-1" }, /* @__PURE__ */ React.createElement(BackButton, { onClick: onBack }))));
+    tr(inhale ? "Breathe in..." : "Breathe out")
+  ))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0 flex flex-col justify-center gap-3 pl-4 pr-10 overflow-y-auto py-6" }, /* @__PURE__ */ React.createElement("h1", { className: "text-[24px] font-extrabold" }, tr("Grounding Exercise")), /* @__PURE__ */ React.createElement("p", { className: "text-[15px] text-[#c9c4f0]" }, tr("In for 4, out for 6. Let your shoulders drop.")), open && /* @__PURE__ */ React.createElement("div", { className: "card p-3 text-[14px] leading-snug text-left" }, open === "therapist" ? tr("Your therapist\u2019s number appears here once your clinic links your account.") : tr("Israel: Eran 1201 (24/7 emotional first aid). Emergency: 101 (Magen David Adom) or 100 (police). Replace with your local line in a real build.")), /* @__PURE__ */ React.createElement("button", { className: "btn btn-ghost", onClick: () => setOpen(open === "therapist" ? null : "therapist") }, tr("Call Therapist")), /* @__PURE__ */ React.createElement("button", { className: "btn btn-ghost", onClick: () => setOpen(open === "hotline" ? null : "hotline") }, tr("Emergency Hotline")), /* @__PURE__ */ React.createElement("div", { className: "mt-1" }, /* @__PURE__ */ React.createElement(BackButton, { onClick: onBack }))));
 }
 function makeNotes() {
   return SLOT_U.map((u) => ({ u, side: u < 0.5 ? "L" : "R", x: 0, state: "empty", alpha: 0, t: 0, entered: false }));
@@ -1046,17 +1167,17 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
     for (let i = 0; i < (e.mid ? 8 : 16); i++) {
       G.particles.push({ x: ex, y: ey, vx: (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 70, life: 0, max: 0.7 + Math.random() * 0.5, col });
     }
-    if (up) G.floaters.push({ x: ex, y: ey - 58, t: 0, text: "Deeper" });
-    if (perfect) G.floaters.push({ x: ex, y: ey - 34, t: 0, text: "Perfect!" });
-    else if (G.combo >= 3 && G.combo % 3 === 0) G.floaters.push({ x: ex, y: ey - 34, t: 0, text: "Flow" });
+    if (up) G.floaters.push({ x: ex, y: ey - 58, t: 0, text: tr("Deeper") });
+    if (perfect) G.floaters.push({ x: ex, y: ey - 34, t: 0, text: tr("Perfect!") });
+    else if (G.combo >= 3 && G.combo % 3 === 0) G.floaters.push({ x: ex, y: ey - 34, t: 0, text: tr("Flow") });
     if (G.hits === 2) {
-      G.callouts.push({ x: ex, y: ey - 64, t: 0, text: `Reaction Time Measured: ${Math.abs(Math.round(dtMs))}ms` });
+      G.callouts.push({ x: ex, y: ey - 64, t: 0, text: `${tr("Reaction Time Measured")}: ${Math.abs(Math.round(dtMs))}ms` });
       G.revealQ.push({ k: "rt", at: G.t + 1.4 });
     }
     if (G.hits === 6) {
       const gm = avg(G.gbuf);
       const tv = G.tremorNow();
-      G.callouts.push({ x: ex, y: ey - 64, t: 0, text: `Micro-tremors Logged: ${tv.toFixed(2)}` });
+      G.callouts.push({ x: ex, y: ey - 64, t: 0, text: `${tr("Micro-tremors Logged")}: ${tv.toFixed(2)}` });
       G.revealQ.push({ k: "tremor", at: G.t + 1.4 });
     }
     Sound.chime(G.rich, e.side);
@@ -1125,18 +1246,18 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
       const nowHeavy = G.dwellEma > 300;
       if (nowHeavy && !G.heavy && G.t > G.relaxAt) {
         G.relaxAt = G.t + 9;
-        G.cause(["dwell"], "Heavy Touch \u2794 Sensory Flattened");
+        G.cause(["dwell"], tr("Heavy Touch \u2794 Sensory Flattened"));
       }
       G.heavy = nowHeavy;
       G.relaxRun = dwell < 220 ? G.relaxRun + 1 : 0;
       if (G.relaxRun >= 3 && G.t > G.relaxAt) {
         G.relaxRun = 0;
         G.relaxAt = G.t + 9;
-        G.cause(["dwell"], "Relaxed Touch \u2794 Sensory Enriched");
+        G.cause(["dwell"], tr("Relaxed Touch \u2794 Sensory Enriched"));
       }
     }
     if (d.idx === 4) {
-      G.callouts.push({ x: d.px, y: d.py - 64, t: 0, text: `Touch Dwell Time: ${Math.round(dwell)}ms` });
+      G.callouts.push({ x: d.px, y: d.py - 64, t: 0, text: `${tr("Touch Dwell Time")}: ${Math.round(dwell)}ms` });
       G.revealQ.push({ k: "dwell", at: G.t + 1.4 });
     }
     if (d.ev) d.ev.dwell = dwell;
@@ -1279,7 +1400,7 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
       G.edges.forEach((o) => {
         if (o.mid && o.state === "pending") o.state = "gone";
       });
-      G.cause(["rt", "tremor"], "Stress Detected \u2794 Pattern Simplified", true);
+      G.cause(["rt", "tremor"], tr("Stress Detected \u2794 Pattern Simplified"), true);
     };
     G.tremorNow = () => {
       if (!Gyro.supported) return G.tremorShow;
@@ -1348,8 +1469,8 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
     const onSlow = () => {
       if (G.mode !== "play") return;
       const byStress = Math.round(clamp((G.stress - 40) / 60, 0, 1) * 5) > Math.min(G.combo, 5);
-      if (byStress) G.cause(["tremor", "rt"], "Stress Detected \u2794 Pendulum Speed Decreased");
-      else G.cause(["rt"], "Stable Reaction Time \u2794 Pendulum Speed Decreased");
+      if (byStress) G.cause(["tremor", "rt"], tr("Stress Detected \u2794 Pendulum Speed Decreased"));
+      else G.cause(["rt"], tr("Stable Reaction Time \u2794 Pendulum Speed Decreased"));
     };
     const startPlay = (bn) => {
       G.mode = "play";
@@ -1897,7 +2018,8 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
         ctx.fill();
         ctx.restore();
       }
-      ctx.font = '600 12.5px "JetBrains Mono", ui-monospace, monospace';
+      ctx.direction = LANG === "he" ? "rtl" : "ltr";
+      ctx.font = '600 12.5px "JetBrains Mono", "Assistant", ui-monospace, monospace';
       G.callouts.forEach((c) => {
         const k = c.t / 2.6, al = Math.min(1, c.t / 0.25) * (k > 0.75 ? (1 - k) / 0.25 : 1);
         const tw = (ctx.measureText(c.text) || {}).width || c.text.length * 7.6;
@@ -2038,8 +2160,8 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
     /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none", style: { background: `radial-gradient(ellipse ${40 + 48 * ui.rich}% ${48 + 40 * ui.rich}% at 50% 50%, rgba(126,232,192,${0.03 + 0.2 * ui.rich}) 0%, rgba(126,232,192,0) 100%)` } }),
     /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none", style: { background: `radial-gradient(ellipse at 50% 50%, rgba(2,4,12,0) 35%, rgba(2,4,12,${0.6 * (1 - ui.rich)}) 100%)`, zIndex: 1 } }),
     /* @__PURE__ */ React.createElement("canvas", { ref: canvasRef, className: "absolute inset-0 w-full h-full pointer-events-none", style: { zIndex: 1 } }),
-    /* @__PURE__ */ React.createElement("div", { className: "absolute left-0 top-0 bottom-0 rail rail-l pointer-events-none", style: { width: size.m, zIndex: 2 } }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-1/2 -translate-y-1/2 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "font-num text-[11px] tracking-[.18em] text-dim" }, "combo"), /* @__PURE__ */ React.createElement("p", { className: "font-num font-bold text-mint leading-none mt-1", style: { fontSize: clamp(size.h * 0.09, 22, 36) } }, "x", ui.combo), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center gap-1.5 mt-3", "aria-label": `Pattern level ${ui.tier}` }, [1, 2, 3].map((i) => /* @__PURE__ */ React.createElement("span", { key: i, style: { width: 7, height: 7, borderRadius: "50%", background: i <= ui.tier ? C.mint : "rgba(150,180,240,.25)", transition: "background .6s" } })))), /* @__PURE__ */ React.createElement("div", { className: `absolute left-1/2 -translate-x-1/2 bottom-4 pad-btn ${pressed.L ? "pad-on-l" : ""}` }, "left")),
-    /* @__PURE__ */ React.createElement("div", { className: "absolute right-0 top-0 bottom-0 rail rail-r pointer-events-none", style: { width: size.m, zIndex: 2 } }, /* @__PURE__ */ React.createElement("div", { className: `absolute left-1/2 -translate-x-1/2 bottom-4 pad-btn ${pressed.R ? "pad-on-r" : ""}` }, "right")),
+    /* @__PURE__ */ React.createElement("div", { className: "absolute left-0 top-0 bottom-0 rail rail-l pointer-events-none", style: { width: size.m, zIndex: 2 } }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-1/2 -translate-y-1/2 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "font-num text-[11px] tracking-[.18em] text-dim" }, tr("combo")), /* @__PURE__ */ React.createElement("p", { className: "font-num font-bold text-mint leading-none mt-1", style: { fontSize: clamp(size.h * 0.09, 22, 36) } }, "x", ui.combo), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center gap-1.5 mt-3", "aria-label": `Pattern level ${ui.tier}` }, [1, 2, 3].map((i) => /* @__PURE__ */ React.createElement("span", { key: i, style: { width: 7, height: 7, borderRadius: "50%", background: i <= ui.tier ? C.mint : "rgba(150,180,240,.25)", transition: "background .6s" } })))), /* @__PURE__ */ React.createElement("div", { className: `absolute left-1/2 -translate-x-1/2 bottom-4 pad-btn ${pressed.L ? "pad-on-l" : ""}` }, tr("left"))),
+    /* @__PURE__ */ React.createElement("div", { className: "absolute right-0 top-0 bottom-0 rail rail-r pointer-events-none", style: { width: size.m, zIndex: 2 } }, /* @__PURE__ */ React.createElement("div", { className: `absolute left-1/2 -translate-x-1/2 bottom-4 pad-btn ${pressed.R ? "pad-on-r" : ""}` }, tr("right"))),
     /* @__PURE__ */ React.createElement(
       "div",
       {
@@ -2064,8 +2186,8 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
         onPointerCancel: (e) => fn.current.onUp(e, "R")
       }
     ),
-    (ui.reveal.rt || ui.reveal.dwell || ui.reveal.tremor) && /* @__PURE__ */ React.createElement("div", { className: "absolute pointer-events-none flex flex-col items-center", style: { left: "50%", bottom: 10, transform: "translateX(-50%)", zIndex: 20 } }, ui.toast && /* @__PURE__ */ React.createElement("div", { key: ui.toast.n, className: "causal-toast font-num mb-1.5", role: "status" }, ui.toast.text), /* @__PURE__ */ React.createElement("div", { className: "font-num screen-in", style: { padding: "6px 9px", borderRadius: 8, background: "rgba(4,12,22,.55)", border: "1px solid rgba(94,242,160,.25)", color: "#5ef2a0", fontSize: 10.5, lineHeight: 1.55, minWidth: 230 }, "aria-label": "Clinical telemetry" }, /* @__PURE__ */ React.createElement("p", { style: { opacity: 0.6, fontSize: 9.5 } }, "Clinical telemetry \xB7 live"), ui.reveal.rt && /* @__PURE__ */ React.createElement("p", { className: `hud-line screen-in ${ui.flash.rt ? "hud-flash" : ""}` }, "Reaction Time (Touch Screen): ", ui.tele.rt == null ? "--" : ui.tele.rt, " ms"), ui.reveal.dwell && /* @__PURE__ */ React.createElement("p", { className: `hud-line screen-in ${ui.flash.dwell ? "hud-flash" : ""}` }, "Dwell Time (Touch Screen): ", ui.tele.dwell == null ? "--" : ui.tele.dwell, " ms"), ui.reveal.tremor && /* @__PURE__ */ React.createElement("p", { className: `hud-line screen-in ${ui.flash.tremor ? "hud-flash" : ""}` }, "Tremors (Device Gyroscope): ", (ui.tremor || 0).toFixed(2)))),
-    /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-3 flex flex-col items-center pointer-events-none", style: { zIndex: 20 } }, /* @__PURE__ */ React.createElement("p", { className: "font-num text-[17px] font-semibold tabular-nums" }, mm, ":", ss), /* @__PURE__ */ React.createElement("p", { className: "font-num text-[11px] text-dim tabular-nums" }, "Music Tempo: ", ui.bpm, " BPM", /* @__PURE__ */ React.createElement("span", { className: "opacity-60" }, " \xB7 Sweep: ", (ui.sweep || 0).toFixed(1), " s")), /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-dim mt-0.5", style: { opacity: ui.phase === "play" ? 1 : 0, transition: "opacity .6s" } }, ui.stab ? "Settling back in" : ui.rich > 0.2 ? "In sync with the light" : "Finding your rhythm"), /* @__PURE__ */ React.createElement("div", { className: "zen-bar", role: "progressbar", "aria-label": "Zen meter", "aria-valuenow": Math.round(ui.zm) }, /* @__PURE__ */ React.createElement("div", { className: "zen-fill", style: { width: `${ui.zm}%` } })), /* @__PURE__ */ React.createElement("p", { className: "font-num text-[10px] tracking-[.2em] text-mint mt-1", style: { opacity: clamp((ui.zen - 0.2) * 1.5, 0, 1) } }, "Zen mode")),
+    (ui.reveal.rt || ui.reveal.dwell || ui.reveal.tremor) && /* @__PURE__ */ React.createElement("div", { className: "absolute pointer-events-none flex flex-col items-center", style: { left: "50%", bottom: 10, transform: "translateX(-50%)", zIndex: 20 } }, ui.toast && /* @__PURE__ */ React.createElement("div", { key: ui.toast.n, className: "causal-toast font-num mb-1.5", role: "status" }, ui.toast.text), /* @__PURE__ */ React.createElement("div", { className: "font-num screen-in", style: { padding: "6px 9px", borderRadius: 8, background: "rgba(4,12,22,.55)", border: "1px solid rgba(94,242,160,.25)", color: "#5ef2a0", fontSize: 10.5, lineHeight: 1.55, minWidth: 230 }, "aria-label": "Clinical telemetry" }, /* @__PURE__ */ React.createElement("p", { style: { opacity: 0.6, fontSize: 9.5 } }, tr("Clinical telemetry \xB7 live")), ui.reveal.rt && /* @__PURE__ */ React.createElement("p", { className: `hud-line screen-in ${ui.flash.rt ? "hud-flash" : ""}` }, tr("Reaction Time (Touch Screen)"), ": ", ui.tele.rt == null ? "--" : ui.tele.rt, " ms"), ui.reveal.dwell && /* @__PURE__ */ React.createElement("p", { className: `hud-line screen-in ${ui.flash.dwell ? "hud-flash" : ""}` }, tr("Dwell Time (Touch Screen)"), ": ", ui.tele.dwell == null ? "--" : ui.tele.dwell, " ms"), ui.reveal.tremor && /* @__PURE__ */ React.createElement("p", { className: `hud-line screen-in ${ui.flash.tremor ? "hud-flash" : ""}` }, tr("Tremors (Device Gyroscope)"), ": ", (ui.tremor || 0).toFixed(2)))),
+    /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-3 flex flex-col items-center pointer-events-none", style: { zIndex: 20 } }, /* @__PURE__ */ React.createElement("p", { className: "font-num text-[17px] font-semibold tabular-nums" }, mm, ":", ss), /* @__PURE__ */ React.createElement("p", { className: "font-num text-[11px] text-dim tabular-nums" }, tr("Music Tempo"), ": ", ui.bpm, " BPM", /* @__PURE__ */ React.createElement("span", { className: "opacity-60" }, " \xB7 ", tr("Sweep"), ": ", (ui.sweep || 0).toFixed(1), " ", LANG === "he" ? "\u05E9\u05E0\u05F3" : "s")), /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-dim mt-0.5", style: { opacity: ui.phase === "play" ? 1 : 0, transition: "opacity .6s" } }, tr(ui.stab ? "Settling back in" : ui.rich > 0.2 ? "In sync with the light" : "Finding your rhythm")), /* @__PURE__ */ React.createElement("div", { className: "zen-bar", role: "progressbar", "aria-label": "Zen meter", "aria-valuenow": Math.round(ui.zm) }, /* @__PURE__ */ React.createElement("div", { className: "zen-fill", style: { width: `${ui.zm}%` } })), /* @__PURE__ */ React.createElement("p", { className: "font-num text-[10px] tracking-[.2em] text-mint mt-1", style: { opacity: clamp((ui.zen - 0.2) * 1.5, 0, 1) } }, tr("Zen mode"))),
     /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -2076,7 +2198,7 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
       },
       /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M6 6l12 12M18 6L6 18" }))
     ),
-    confirmEnd && /* @__PURE__ */ React.createElement("p", { className: "absolute font-num text-[11px] text-dim", style: { left: 10, top: 54, zIndex: 20, width: size.m - 12 } }, "Tap again to end"),
+    confirmEnd && /* @__PURE__ */ React.createElement("p", { className: "absolute font-num text-[11px] text-dim", style: { left: 10, top: 54, zIndex: 20, width: size.m - 12 } }, tr("Tap again to end")),
     /* @__PURE__ */ React.createElement("button", { className: "absolute rail-btn", style: { right: size.m / 2 - 18, top: "50%", marginTop: -18, zIndex: 20 }, "aria-label": muted ? "Unmute sound" : "Mute sound", onClick: onToggleMute }, /* @__PURE__ */ React.createElement(SoundIcon, { off: muted })),
     ui.phase === "gate" && /* @__PURE__ */ React.createElement(
       "div",
@@ -2089,7 +2211,7 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
           if (g.current) g.current.begin();
         }
       },
-      /* @__PURE__ */ React.createElement("p", { className: "gate-text text-lg leading-relaxed text-gray-300 text-center px-8" }, "Follow the rhythm of the light.", /* @__PURE__ */ React.createElement("br", null), "Tap left or right as it reaches the edge.")
+      /* @__PURE__ */ React.createElement("p", { className: "gate-text text-lg leading-relaxed text-gray-300 text-center px-8" }, tr("Follow the rhythm of the light."), /* @__PURE__ */ React.createElement("br", null), tr("Tap left or right as it reaches the edge."))
     ),
     /* @__PURE__ */ React.createElement(
       "div",
@@ -2136,6 +2258,7 @@ function App() {
   const [preRate, setPreRate] = useState(null);
   const [calibrated, setCalibrated] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [lang, setLang] = useState(LANG);
   const [sessions, setSessions] = useState(() => store.get("sessions", 0));
   const [result, setResult] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -2155,6 +2278,15 @@ function App() {
   useEffect(() => {
     store.set("prevZen", prevZen);
   }, [prevZen]);
+  const toggleLang = () => {
+    LANG = LANG === "he" ? "en" : "he";
+    store.set("lang", LANG);
+    document.documentElement.lang = LANG;
+    setLang(LANG);
+  };
+  useEffect(() => {
+    document.documentElement.lang = LANG;
+  }, []);
   const toggleMute = () => {
     Sound.setMuted(!muted);
     Track.setMuted(!muted);
@@ -2175,6 +2307,8 @@ function App() {
       Dashboard,
       {
         sessions,
+        lang,
+        onLang: toggleLang,
         onStart: () => {
           Gyro.enable();
           Sound.ensure();
@@ -2248,7 +2382,7 @@ function App() {
   } else {
     const fw = 844, fh = 390, bez = 10;
     const s = Math.min(1, (stage.w - 32) / (fw + bez * 2), (stage.h - 64) / (fh + bez * 2));
-    body = /* @__PURE__ */ React.createElement("div", { className: "w-full h-full flex flex-col items-center justify-center gap-4" }, /* @__PURE__ */ React.createElement("div", { style: { width: (fw + bez * 2) * s, height: (fh + bez * 2) * s } }, /* @__PURE__ */ React.createElement("div", { className: "phone-frame", style: { width: fw + bez * 2, height: fh + bez * 2, padding: bez, transform: `scale(${s})`, transformOrigin: "0 0" } }, /* @__PURE__ */ React.createElement("div", { className: "phone-screen", style: { width: fw, height: fh } }, content), /* @__PURE__ */ React.createElement("div", { className: "notch notch-l", "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("p", { className: "text-[13px] text-dim text-center px-4 leading-snug" }, "Demo controls \xB7 in the game, tap the left or right half, or use the \u2190 \u2192 keys \xB7 drag the faint slider on the right edge (or \u2191 \u2193) to fake stress"));
+    body = /* @__PURE__ */ React.createElement("div", { className: "w-full h-full flex flex-col items-center justify-center gap-4" }, /* @__PURE__ */ React.createElement("div", { style: { width: (fw + bez * 2) * s, height: (fh + bez * 2) * s } }, /* @__PURE__ */ React.createElement("div", { className: "phone-frame", style: { width: fw + bez * 2, height: fh + bez * 2, padding: bez, transform: `scale(${s})`, transformOrigin: "0 0" } }, /* @__PURE__ */ React.createElement("div", { className: "phone-screen", style: { width: fw, height: fh } }, content), /* @__PURE__ */ React.createElement("div", { className: "notch notch-l", "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("p", { className: "text-[13px] text-dim text-center px-4 leading-snug" }, tr("Demo controls \xB7 in the game, tap the left or right half, or use the \u2190 \u2192 keys \xB7 drag the faint slider on the right edge (or \u2191 \u2193) to fake stress")));
   }
   return /* @__PURE__ */ React.createElement(RotCtx.Provider, { value: portrait }, /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "w-full h-full relative" }, body));
 }

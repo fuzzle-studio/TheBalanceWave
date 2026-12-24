@@ -1,0 +1,9 @@
+{
+  "appId": "com.fuzzlestudios.balancewave",
+  "appName": "The Balance Wave",
+  "webDir": "www",
+  "backgroundColor": "#0a1128",
+  "android": {
+    "allowMixedContent": false
+  }
+}

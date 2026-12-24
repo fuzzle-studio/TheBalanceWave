@@ -1,0 +1,88 @@
+name: Build Android (The Balance Wave)
+
+# Run it from the Actions tab (Run workflow), or push a tag like v0.1.0-closed.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  debug-apk:
+    name: Debug APK (quick test build, no secrets needed)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: chmod +x android/gradlew
+      - run: node scripts/build-android.mjs debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TheBalanceWave-debug-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+
+  release-aab:
+    name: Signed release AAB (for Google Play Closed Testing)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check signing secrets (this workflow never creates a keystore)
+        run: |
+          missing=""
+          for v in KS_B64 KS_PASS KS_ALIAS KEY_PASS; do
+            if [ -z "${!v}" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD under Settings > Secrets and variables > Actions. See android-app/README.md."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Restore the Balance Wave keystore from secrets
+        run: |
+          mkdir -p keystore
+          echo "$KS_B64" | base64 -d > keystore/balancewave-release.jks
+          {
+            echo "storeFile=keystore/balancewave-release.jks"
+            echo "storePassword=$KS_PASS"
+            echo "keyAlias=$KS_ALIAS"
+            echo "keyPassword=$KEY_PASS"
+          } > keystore.properties
+      - run: chmod +x android/gradlew
+      - run: node scripts/build-android.mjs release
+      - name: Remove keystore from the runner
+        if: always()
+        run: rm -rf keystore keystore.properties
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TheBalanceWave-release-aab
+          path: android-app/android/app/build/outputs/bundle/release/app-release.aab

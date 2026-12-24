@@ -25,6 +25,48 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('dtx_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('dtx_' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
 };
+/* ---------- language: English / Hebrew (layout stays left-to-right, text direction is detected per paragraph) ---------- */
+let LANG = store.get('lang', 'en') === 'he' ? 'he' : 'en';
+const PRIVACY_URL = 'https://fuzzle-studio.github.io/GetTheBalanceWave/privacy-balance-wave.html';
+const HE = {
+  'Zen garden': 'גן זן', 'Dark pool': 'בריכה כהה', 'River stones': 'אבני נחל', 'Lotus': 'לוטוס', 'Bonsai': 'בונסאי', 'Fireflies': 'גחליליות', 'Koi': 'קוי', 'Moon': 'ירח',
+  'Your garden begins after your first game.': 'הגן שלך מתחיל לצמוח אחרי המשחק הראשון.',
+  'Start game': 'התחלת משחק', 'About the game': 'אודות המשחק', 'Privacy policy': 'מדיניות פרטיות',
+  'How are you feeling right now?': 'איך הרגשתך כרגע?', 'Calm': 'רגוע', 'Stressed': 'לחוץ', 'Start': 'התחלה',
+  'Move the slider to continue': 'הזיזו את המחוון כדי להמשיך',
+  'Breathe with the circle': 'נשמו עם המעגל', 'Baseline captured:': 'קו הבסיס נקלט:', 'Rate captured:': 'הקצב נקלט:', 'One more slow breath': 'עוד נשימה איטית אחת',
+  'Breathe in': 'שאפו', 'Breathe out': 'נשפו', 'Breathe in...': 'שאפו...',
+  'Please hold the device steady to measure your breathing rate using the gyroscope.': 'אנא החזיקו את המכשיר יציב כדי למדוד את קצב הנשימה באמצעות הג׳ירוסקופ.',
+  'Hold steady': 'שמרו על יציבות', "Let's find your rhythm. Hold steady": 'בואו נמצא את הקצב שלכם. שמרו על יציבות',
+  "A little too much movement. Let's try again.": 'קצת יותר מדי תנועה. ננסה שוב.',
+  'Tap with your left thumb': 'הקישו עם האגודל השמאלי', 'Tap with your right thumb': 'הקישו עם האגודל הימני', 'Balance': 'איזון',
+  'Continue': 'המשך', 'Pre-Game:': 'לפני המשחק:', 'Post-Game:': 'אחרי המשחק:',
+  'Clinical report': 'דוח קליני', 'Avg reaction time': 'זמן תגובה ממוצע', 'Tremors': 'רעידות', 'Stress phenotype': 'פנוטיפ לחץ',
+  'Stabilized': 'התייצבו', 'Variable': 'משתנות', 'No sensor data': 'אין נתוני חיישן', 'Down-regulated': 'ירידה בלחץ', 'Elevated': 'מוגבר', 'Steady': 'יציב',
+  'When your heart and mind are completely peaceful like water, no movement of the enemy can remain hidden.': 'כאשר לבך ונפשך שלווים לגמרי כמו מים, שום תנועה של האויב לא תוכל להישאר נסתרת.',
+  'Yagyu Munenori': 'יאגיו מוננורי',
+  'Grounding Exercise': 'תרגיל הארקה', 'In for 4, out for 6. Let your shoulders drop.': 'שאיפה למשך 4, נשיפה למשך 6. תנו לכתפיים לרדת.',
+  'Call Therapist': 'התקשרות למטפל/ת', 'Emergency Hotline': 'קו חירום',
+  'Your therapist’s number appears here once your clinic links your account.': 'מספר הטלפון של המטפל/ת יופיע כאן לאחר שהמרפאה תקשר את החשבון שלכם.',
+  'Israel: Eran 1201 (24/7 emotional first aid). Emergency: 101 (Magen David Adom) or 100 (police). Replace with your local line in a real build.': 'ישראל: ער״ן 1201 (עזרה ראשונה נפשית, 24/7). חירום: 101 (מגן דוד אדום) או 100 (משטרה).',
+  'combo': 'קומבו', 'left': 'שמאל', 'right': 'ימין', 'Music Tempo': 'קצב המוזיקה', 'Sweep': 'מעבר',
+  'Finding your rhythm': 'מוצאים את הקצב', 'In sync with the light': 'בסנכרון עם האור', 'Settling back in': 'חוזרים לשקט',
+  'Zen mode': 'מצב זן', 'Tap again to end': 'הקישו שוב כדי לסיים',
+  'Follow the rhythm of the light.': 'עקבו אחר קצב האור.', 'Tap left or right as it reaches the edge.': 'הקישו שמאלה או ימינה כשהוא מגיע לקצה.',
+  'Clinical telemetry · live': 'טלמטריה קלינית · בזמן אמת',
+  'Reaction Time (Touch Screen)': 'זמן תגובה (מסך מגע)', 'Dwell Time (Touch Screen)': 'זמן לחיצה (מסך מגע)', 'Tremors (Device Gyroscope)': 'רעידות (ג׳ירוסקופ)',
+  'Reaction Time Measured': 'זמן תגובה נמדד', 'Micro-tremors Logged': 'מיקרו-רעידות נרשמו', 'Touch Dwell Time': 'זמן לחיצה',
+  'Deeper': 'עמוק יותר', 'Perfect!': 'מושלם!', 'Flow': 'זרימה',
+  'Heavy Touch ➔ Sensory Flattened': 'מגע כבד ➔ הגירוי החושי הוקל',
+  'Relaxed Touch ➔ Sensory Enriched': 'מגע רגוע ➔ העושר החושי גדל',
+  'Stress Detected ➔ Pattern Simplified': 'זוהה לחץ ➔ התבנית הופשטה',
+  'Stress Detected ➔ Pendulum Speed Decreased': 'זוהה לחץ ➔ מהירות המטוטלת פחתה',
+  'Stable Reaction Time ➔ Pendulum Speed Decreased': 'זמן תגובה יציב ➔ מהירות המטוטלת פחתה',
+  'Close': 'סגירה', 'Previous': 'הקודם', 'Next': 'הבא', 'Back to dashboard': 'חזרה למסך הבית',
+  'Demo controls · in the game, tap the left or right half, or use the ← → keys · drag the faint slider on the right edge (or ↑ ↓) to fake stress': 'בקרות הדגמה · במשחק הקישו על החצי השמאלי או הימני, או השתמשו במקשים ← → · גררו את המחוון הדהוי בקצה הימני (או ↑ ↓) כדי לדמות לחץ',
+};
+const tr = (x) => (LANG === 'he' && HE[x]) || x;
+const unitBpm = () => (LANG === 'he' ? 'נשימות/דק׳' : 'BPM');
 /* clinical speed rule: one sweep edge to edge never takes less than this, so the pendulum can only ever get slower than the baseline */
 const MIN_DURATION_MS = 2000;
 const SESSION_SECONDS = typeof location !== 'undefined' && location.hash === '#demo' ? 30 : 180;
@@ -507,8 +549,8 @@ function BackButton({ onClick }) {
 function VASLabels() {
   return (
     <div className="flex justify-between text-[14px] font-semibold px-1">
-      <span className="text-calm">Calm</span>
-      <span className="text-stress">Stressed</span>
+      <span className="text-calm">{tr('Calm')}</span>
+      <span className="text-stress">{tr('Stressed')}</span>
     </div>
   );
 }
@@ -530,17 +572,17 @@ function BreathExercise({ label, rate, tag, onDone }) {
   }, []);
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-4 px-10">
-      <p className="text-[18px] font-semibold text-center" style={{ opacity: captured ? 0 : 1, transition: 'opacity .6s' }}>{label}</p>
+      <p className="text-[18px] font-semibold text-center" style={{ opacity: captured ? 0 : 1, transition: 'opacity .6s' }}>{tr(label)}</p>
       <div className="relative flex items-center justify-center" style={{ width: 200, height: 200 }}>
         <div className="aura-ring aura-r3" />
         <div className="aura-ring aura-r2" />
         <div className="aura-ring aura-r1" />
         <div className="aura-core" />
         <p className="relative text-[16px] font-semibold text-center" style={{ color: '#d9fff4', textShadow: '0 0 14px rgba(20,184,166,.7)' }}>
-          {captured ? <span className="screen-in block leading-snug">{tag}<br /><span className="font-num text-[22px]">{rate} BPM</span></span> : ph === 1 ? 'Breathe out' : 'Breathe in'}
+          {captured ? <span className="screen-in block leading-snug">{tr(tag)}<br /><span className="font-num text-[22px]">{rate} {unitBpm()}</span></span> : tr(ph === 1 ? 'Breathe out' : 'Breathe in')}
         </p>
       </div>
-      <p className="text-center text-[13px] leading-snug text-gray-300 max-w-[420px]" style={{ opacity: captured ? 0 : 0.85, transition: 'opacity .6s' }}>Please hold the device steady to measure your breathing rate using the gyroscope.</p>
+      <p className="text-center text-[13px] leading-snug text-gray-300 max-w-[420px]" style={{ opacity: captured ? 0 : 0.85, transition: 'opacity .6s' }}>{tr('Please hold the device steady to measure your breathing rate using the gyroscope.')}</p>
     </div>
   );
 }
@@ -570,14 +612,14 @@ function PreCheckin({ value, setValue, onNext }) {
   return (
     <Screen className="wake">
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-10 gap-6">
-        <h1 className="text-center text-[30px] leading-tight font-extrabold text-balance">How are you feeling right now?</h1>
+        <h1 className="text-center text-[30px] leading-tight font-extrabold text-balance">{tr('How are you feeling right now?')}</h1>
         <div className="w-full max-w-[560px]">
           <VASSlider value={value} onChange={setValue} onTouched={() => setTouched(true)} label="How are you feeling right now, from calm to stressed" />
           <VASLabels />
         </div>
         <div className="w-full max-w-[280px]">
-          <button className="btn btn-primary" disabled={!touched} onClick={onStart}>Start</button>
-          <p className="mt-2 text-center text-[13px] text-dim h-4">{touched ? '' : 'Move the slider to continue'}</p>
+          <button className="btn btn-primary" disabled={!touched} onClick={onStart}>{tr('Start')}</button>
+          <p className="mt-2 text-center text-[13px] text-dim h-4">{touched ? '' : tr('Move the slider to continue')}</p>
         </div>
       </div>
     </Screen>
@@ -590,11 +632,12 @@ const postRateFor = (preVas, maxZen) => estimateRate(preVas * (1 - 0.5 * (clamp(
 /* ---------- 5. Breathing results (kept to the bare minimum) ---------- */
 function BreathingResults({ pre, post, onNext }) {
   const pct = pre ? Math.round(Math.abs(((pre - post) / pre) * 100)) : 0;
+  const he = LANG === 'he';
   const verdict = post < pre
-    ? `Respiratory rate decreased by ${pct}% (Parasympathetic Down-regulation achieved).`
+    ? (he ? `קצב הנשימה ירד ב-${pct}% (הושגה הרגעה פאראסימפתטית).` : `Respiratory rate decreased by ${pct}% (Parasympathetic Down-regulation achieved).`)
     : post > pre
-      ? `Respiratory rate increased by ${pct}% (Elevated Sympathetic Tone).`
-      : 'Respiratory rate stable (Baseline maintained).';
+      ? (he ? `קצב הנשימה עלה ב-${pct}% (טונוס סימפתטי מוגבר).` : `Respiratory rate increased by ${pct}% (Elevated Sympathetic Tone).`)
+      : (he ? 'קצב הנשימה יציב (קו הבסיס נשמר).' : 'Respiratory rate stable (Baseline maintained).');
   const nx = useRef(onNext);
   nx.current = onNext;
   useEffect(() => { const id = setTimeout(() => nx.current(), 6000); return () => clearTimeout(id); }, []);
@@ -602,11 +645,11 @@ function BreathingResults({ pre, post, onNext }) {
     <Screen>
       <div className="flex-1 min-h-0 flex items-center justify-center px-10">
         <div className="flex flex-col items-center gap-4 screen-in">
-          <p className="font-num text-[24px] font-semibold text-center">Pre-Game: {pre} BPM <span className="opacity-40 mx-2">|</span> <span className="text-mint">Post-Game: {post} BPM</span></p>
+          <p className="font-num text-[24px] font-semibold text-center">{tr('Pre-Game:')} {pre} {unitBpm()} <span className="opacity-40 mx-2">|</span> <span className="text-mint">{tr('Post-Game:')} {post} {unitBpm()}</span></p>
           <p className="text-center text-[16px] leading-snug max-w-[560px] font-semibold" style={{ color: post < pre ? '#5ef2a0' : '#9aa3b8' }}>{verdict}</p>
         </div>
       </div>
-      <button className="btn btn-primary absolute" style={{ right: 24, bottom: 16, width: 160 }} onClick={onNext}>Continue</button>
+      <button className="btn btn-primary absolute" style={{ right: 24, bottom: 16, width: 160 }} onClick={onNext}>{tr('Continue')}</button>
     </Screen>
   );
 }
@@ -690,7 +733,7 @@ function Calibration({ onDone }) {
         className="absolute top-1/2 flex flex-col items-center pointer-events-none"
         style={{ left: `${xPct}%`, transform: 'translate(-50%, -50%)', transition: 'left .7s cubic-bezier(.2,.7,.2,1)', zIndex: 3, gap: 14 }}
       >
-        <p className="text-center text-[20px] leading-snug font-semibold flex items-end justify-center" style={{ height: 56, maxWidth: 280 }}>{label}</p>
+        <p className="text-center text-[20px] leading-snug font-semibold flex items-end justify-center" style={{ height: 56, maxWidth: 280 }}>{tr(label)}</p>
         <div className={`relative calib-circle ${expect ? 'calib-target' : ''} ${phase === 'ready' || phase === 'gyro' ? 'calib-breathe' : ''}`} style={{ width: 150, height: 150 }}>
           {phase === 'gyro' && (
             <svg width="150" height="150" viewBox="0 0 200 200" className="absolute inset-0 -rotate-90" aria-hidden="true">
@@ -698,7 +741,7 @@ function Calibration({ onDone }) {
             </svg>
           )}
           <div className="absolute inset-0 flex items-center justify-center text-center">
-            {phase === 'ready' && <span className="text-[20px] leading-snug font-bold">Hold steady</span>}
+            {phase === 'ready' && <span className="text-[20px] leading-snug font-bold">{tr('Hold steady')}</span>}
             {phase === 'gyro' && <span className="font-num text-[26px] font-bold text-mint">{Math.round(pct * 100)}%</span>}
             {expect && <span className="calib-dot" />}
             {phase === 'done' && (
@@ -708,7 +751,7 @@ function Calibration({ onDone }) {
         </div>
         <div className="flex items-start justify-center" style={{ height: 56 }}>
           {phase === 'ready' && (
-            <button className="btn btn-primary pointer-events-auto" style={{ width: 180 }} onClick={() => { Sound.ensure(); Gyro.enable(); setPhase('gyro'); }}>Balance</button>
+            <button className="btn btn-primary pointer-events-auto" style={{ width: 180 }} onClick={() => { Sound.ensure(); Gyro.enable(); setPhase('gyro'); }}>{tr('Balance')}</button>
           )}
         </div>
       </div>
@@ -813,7 +856,7 @@ function EcoScene({ n }) {
 function InfoScreen({ onClose }) {
   const [i, setI] = useState(0);
   const H = ({ children }) => <p className="text-[15px] font-bold text-mint">{children}</p>;
-  const pages = [
+  const pagesEn = [
     {
       title: 'What is the game?',
       body: (
@@ -867,47 +910,113 @@ function InfoScreen({ onClose }) {
       ),
     },
   ];
+  const pagesHe = [
+    {
+      title: 'מהו המשחק?',
+      body: (
+        <>
+          <p>המוצר הוא משחק קצב טיפולי (DTx) לוויסות פוסט-טראומה (PTSD) וחרדה, המשתמש במעקב אחר מטוטלת אופקית כדי לספק גירוי דו-צדדי מרגיע (EMDR).</p>
+          <p>מנגנון הליבה הוא 'קצב הפוך': ככל שדיוק השחקן עולה, המשחק מאט והחזותיות מתרחבת, ומובילה את מערכת העצבים בעדינות, מתחת לסף המודעות, אל מצב רגוע.</p>
+          <p>האלגוריתם מנטר לחץ בזמן אמת באמצעות פנוטיפינג דיגיטלי (זמן תגובה, שטח מגע ורעידות המכשיר), ומתאים באופן דינמי את מורכבות ההקשות כדי למנוע עומס קוגניטיבי או שעמום.</p>
+          <p>מדידות פסיביות של קצב הנשימה ושל רמת החרדה (VAS) לפני המשחק ואחריו מספקות הוכחה אובייקטיבית ומדעית לוויסות מערכת העצבים.</p>
+        </>
+      ),
+    },
+    {
+      title: 'איך זה עובד? (ביופידבק במעגל סגור)',
+      body: (
+        <>
+          <p>המערכת פועלת כביופידבק במעגל סגור. כל שינוי או התייצבות במדדים הקינמטיים מתורגמים מיד לשינוי בעומס הקוגניטיבי ובגירוי החושי שהמשחק מייצר.</p>
+          <H>זמן תגובה (מיקוד וסנכרון):</H>
+          <p>כאשר זמני התגובה עקביים ומדויקים, המערכת מפעילה 'קצב הפוך': מהירות המטוטלת פוחתת בהדרגה ומושכת איתה את מערכת העצבים של המטופל להאט (היסחפות, Entrainment). במקביל, אלגוריתם 'צפיפות התבניות' מעלה את מורכבות ההקשות. אם זמני התגובה הופכים לא יציבים, המשחק מפשט מיד את התבניות בחזרה למטרונום בסיסי כדי למנוע תסכול.</p>
+        </>
+      ),
+    },
+    {
+      title: 'עוררות פיזית ורעידות',
+      body: (
+        <>
+          <H>זמן לחיצה ושטח מגע (עוררות):</H>
+          <p>אדם חרד 'מועך' את המסך. הקשה קצרה וקלה (המעידה על רוגע) פותחת את 'העושר החושי': פס הקול העדין מעמיק בהד, ושובל האור מתרחב לירוק-מנטה זוהר. מגע כבד וממושך מעיד שהמטופל מוצף, והמשחק מגיב בשיטוח חושי של המוזיקה והחזותיות כדי להפחית עומס.</p>
+          <H>רעידות הג׳ירוסקופ (עוררות יתר):</H>
+          <p>מודד עוררות יתר באמצעות רעידות ידיים. כל עוד הידיים יציבות, מד הזן מתמלא לעבר השיא הטיפולי (אפקט אופק המים). אם הג׳ירוסקופ מזהה תנועות פתאומיות או זינוקי רעד, מופעלת 'דה-אסקלציה': מד הזן נעצר, והמשחק מפחית מיד את כל העומס החזותי והמוטורי, ומאפשר למטופל להתארגן מחדש בלי כישלון ובלי מסכי Game Over.</p>
+        </>
+      ),
+    },
+    {
+      title: 'הארקה והרגעה',
+      body: (
+        <>
+          <p>איננו מחליפים טיפול פסיכולוגי ואיננו עוסקים בעיבוד טראומה באפליקציה. אנו מספקים כלי טקטי ל'הארקה' בזמן מצוקה חריפה.</p>
+          <p>אנו משתמשים בגירוי דו-צדדי לא כדי לעורר זיכרונות, אלא כדי להרגיע את האמיגדלה באמצעות הפרעת משימה כפולה (Dual-Task Interference).</p>
+          <p>השימוש בטוח באופן עצמאי, בדומה לפתרונות קיימים כמו מדיטציה, תרגילי נשימה מרגיעים או 'חיבוק הפרפר'.</p>
+        </>
+      ),
+    },
+    {
+      title: 'פיקוח קליני ומודל B2B2C',
+      body: (
+        <>
+          <p>בנוגע לחששות פסיכיאטריים לגבי פיקוח בזמן השימוש: מודל ההפצה שלנו הוא דרך מרפאות ומטפלים.</p>
+          <p>המטפל 'רושם' את המשחק למטופל כעוגן בין הפגישות. המטופל משחק בבטחה בבית, והמטפל מקבל את הנתונים הקליניים (מד הזן וקצבי נשימה) בלוח הבקרה הרפואי שלו.</p>
+          <p>איננו מוציאים את הרופא מהמשוואה — אנו נותנים לו עיניים מחוץ למרפאה.</p>
+        </>
+      ),
+    },
+  ];
+  const pages = LANG === 'he' ? pagesHe : pagesEn;
   const p = pages[i];
   const last = i === pages.length - 1;
   return (
     <Screen>
       <div className="flex-1 min-h-0 flex flex-col px-9 pt-4 pb-3">
         <div className="flex items-center justify-between">
-          <p className="font-num text-[11px] text-dim">About the game · {i + 1}/{pages.length}</p>
-          <button className="info-close" onClick={onClose}>Close</button>
+          <p className="font-num text-[11px] text-dim">{tr('About the game')} · {i + 1}/{pages.length}</p>
+          <button className="info-close" onClick={onClose}>{tr('Close')}</button>
         </div>
         <h1 className="text-[22px] leading-tight font-extrabold mt-1.5">{p.title}</h1>
         <div key={i} className="screen-in mt-2 flex-1 min-h-0 overflow-y-auto pr-2 text-[14px] leading-relaxed text-gray-200 space-y-2.5">{p.body}</div>
+        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="privacy-link" style={{ alignSelf: 'flex-end', width: 130, textAlign: 'center', marginTop: 8, fontSize: 13, fontWeight: 600, color: C.mint, textDecoration: 'underline', textUnderlineOffset: 3 }}>{tr('Privacy policy')}</a>
         <div className="flex items-center justify-between mt-3">
-          <button className="btn btn-soft" style={{ width: 130 }} disabled={i === 0} onClick={() => setI(i - 1)}>Previous</button>
+          <button className="btn btn-soft" style={{ width: 130 }} disabled={i === 0} onClick={() => setI(i - 1)}>{tr('Previous')}</button>
           <div className="flex gap-2" aria-hidden="true">
             {pages.map((_, k) => <span key={k} style={{ width: 8, height: 8, borderRadius: '50%', background: k === i ? C.mint : 'rgba(150,180,240,.3)' }} />)}
           </div>
-          <button className="btn btn-primary" style={{ width: last ? 190 : 130 }} onClick={() => (last ? onClose() : setI(i + 1))}>{last ? 'Back to dashboard' : 'Next'}</button>
+          <button className="btn btn-primary" style={{ width: last ? 190 : 130 }} onClick={() => (last ? onClose() : setI(i + 1))}>{tr(last ? 'Back to dashboard' : 'Next')}</button>
         </div>
       </div>
     </Screen>
   );
 }
 
-function Dashboard({ sessions, onStart, onSOS, onInfo, onDemoAdd, onReset }) {
+function LangToggle({ lang, onToggle }) {
+  return (
+    <button className="lang-btn" onClick={onToggle} aria-label={lang === 'he' ? 'Switch language to English' : 'החלפת שפה לעברית'} title="EN / HE">
+      <span className={lang === 'en' ? 'on' : ''}>EN</span>
+      <span className={lang === 'he' ? 'on' : ''}>HE</span>
+    </button>
+  );
+}
+
+function Dashboard({ sessions, lang, onLang, onStart, onSOS, onInfo, onDemoAdd, onReset }) {
   const n = Math.min(sessions, 7);
   return (
     <Screen>
       <div className="flex-1 min-h-0 flex">
         <div className="relative shrink-0" style={{ width: '46%' }}>
-          <p className="absolute top-4 inset-x-0 text-center font-num text-[11px] tracking-[.06em] text-dim" style={{ zIndex: 2 }}>Zen garden {n}/7{n > 0 ? ` · ${GARDEN_STEPS[n - 1]}` : ''}</p>
+          <p className="absolute top-4 inset-x-0 text-center font-num text-[11px] tracking-[.06em] text-dim" style={{ zIndex: 2 }}>{tr('Zen garden')} {n}/7{n > 0 ? ` · ${tr(GARDEN_STEPS[n - 1])}` : ''}</p>
           <div className="absolute inset-0 pt-8 pb-1"><EcoScene n={n} /></div>
-          {n === 0 && <p className="absolute inset-x-8 top-1/2 text-center text-[14px] leading-snug text-dim">Your garden begins after your first game.</p>}
+          {n === 0 && <p className="absolute inset-x-8 top-1/2 text-center text-[14px] leading-snug text-dim">{tr('Your garden begins after your first game.')}</p>}
         </div>
         <div className="flex-1 min-w-0 flex flex-col justify-center items-center pr-10 pl-2">
-          <button className="btn btn-green" style={{ maxWidth: 260 }} onClick={onStart} aria-label="Start game">Start game</button>
+          <button className="btn btn-green" style={{ maxWidth: 260 }} onClick={onStart} aria-label="Start game">{tr('Start game')}</button>
         </div>
       </div>
       <SOSButton onClick={onSOS} />
+      <LangToggle lang={lang} onToggle={onLang} />
       <button className="info-btn" onClick={onInfo} aria-label="About the game">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.01" /></svg>
-        About the game
+        {tr('About the game')}
       </button>
       <div className="absolute right-4 bottom-2 flex gap-3 text-[11px] text-dim opacity-40" style={{ zIndex: 6 }}>
         <button className="underline underline-offset-2" onClick={onDemoAdd}>demo: +1 game</button>
@@ -942,7 +1051,7 @@ function Reward({ res, prevZen, onFinish }) {
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-8 py-4 gap-3">
         {improved && (
           <p className="text-center text-[15px] leading-snug font-semibold max-w-[640px] text-balance">
-            {`The previous day, it took you ${prevZen} seconds to reach calm. Today, it took you ${cur} seconds. Your nervous system is getting stronger.`}
+            {LANG === 'he' ? `ביום הקודם לקח לך ${prevZen} שניות להגיע לרוגע. היום זה לקח ${cur} שניות. מערכת העצבים שלך נעשית חזקה יותר.` : `The previous day, it took you ${prevZen} seconds to reach calm. Today, it took you ${cur} seconds. Your nervous system is getting stronger.`}
           </p>
         )}
         <div className="flex flex-row items-center justify-center gap-10 w-full">
@@ -955,14 +1064,14 @@ function Reward({ res, prevZen, onFinish }) {
             )}
           </div>
           <div className="text-left leading-snug transition-opacity duration-1000" style={{ opacity: showQ ? 1 : 0, maxWidth: 330, fontFamily: 'var(--font-ui)' }}>
-            <p className="text-[16px] font-semibold">{quote.text}</p>
-            <p className="text-[13px] text-dim mt-1.5">- {quote.by}</p>
+            <p className="text-[16px] font-semibold">{tr(quote.text)}</p>
+            <p className="text-[13px] text-dim mt-1.5">- {tr(quote.by)}</p>
             <div className="mt-3 rounded-lg px-3 py-2 font-num text-[11px] leading-relaxed" style={{ background: 'rgba(6,14,26,.6)', border: '1px solid rgba(94,242,160,.28)', color: '#7ff0b4' }}>
-              <p className="text-[10px] text-dim mb-0.5">Clinical report</p>
+              <p className="text-[10px] text-dim mb-0.5">{tr('Clinical report')}</p>
               <p className="flex flex-wrap gap-x-2">
-                <span>Avg reaction time: {res.hits ? res.avgAbsRtMs : '-'} ms</span><span className="opacity-50">|</span>
-                <span>Tremors: {res.tremorTrend || 'No sensor data'}</span><span className="opacity-50">|</span>
-                <span>Stress phenotype: {res.stressTrend || 'Steady'}</span>
+                <span>{tr('Avg reaction time')}: {res.hits ? res.avgAbsRtMs : '-'} ms</span><span className="opacity-50">|</span>
+                <span>{tr('Tremors')}: {tr(res.tremorTrend || 'No sensor data')}</span><span className="opacity-50">|</span>
+                <span>{tr('Stress phenotype')}: {tr(res.stressTrend || 'Steady')}</span>
               </p>
             </div>
           </div>
@@ -971,7 +1080,7 @@ function Reward({ res, prevZen, onFinish }) {
       <SOSButton onClick={() => onFinish(true)} />
       <a
         className="absolute top-4 right-4 text-gray-400 hover:text-green-500 cursor-pointer" style={{ zIndex: 6 }} target="_blank" rel="noopener noreferrer"
-        href="https://api.whatsapp.com/send?text=I%20just%20completed%20a%20clinical%20Zen%20session.%20My%20nervous%20system%20is%20regulated!"
+        href={LANG === 'he' ? 'https://api.whatsapp.com/send?text=' + encodeURIComponent('סיימתי עכשיו מפגש זן קליני. מערכת העצבים שלי מווסתת!') : 'https://api.whatsapp.com/send?text=I%20just%20completed%20a%20clinical%20Zen%20session.%20My%20nervous%20system%20is%20regulated!'}
         aria-label="Share on WhatsApp" title="Share"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4" /></svg>
@@ -1000,22 +1109,22 @@ function SOS({ onBack }) {
             className="rounded-full breath-core flex items-center justify-center text-center text-[18px] font-semibold leading-snug"
             style={{ width: 150, height: 150, transform: `scale(${inhale ? 1.1 : 0.74})`, transition: `transform ${inhale ? 4 : 6}s ease-in-out` }}
           >
-            {inhale ? 'Breathe in...' : 'Breathe out'}
+            {tr(inhale ? 'Breathe in...' : 'Breathe out')}
           </div>
         </div>
       </div>
       <div className="flex-1 min-w-0 flex flex-col justify-center gap-3 pl-4 pr-10 overflow-y-auto py-6">
-        <h1 className="text-[24px] font-extrabold">Grounding Exercise</h1>
-        <p className="text-[15px] text-[#c9c4f0]">In for 4, out for 6. Let your shoulders drop.</p>
+        <h1 className="text-[24px] font-extrabold">{tr('Grounding Exercise')}</h1>
+        <p className="text-[15px] text-[#c9c4f0]">{tr('In for 4, out for 6. Let your shoulders drop.')}</p>
         {open && (
           <div className="card p-3 text-[14px] leading-snug text-left">
             {open === 'therapist'
-              ? 'Your therapist’s number appears here once your clinic links your account.'
-              : 'Israel: Eran 1201 (24/7 emotional first aid). Emergency: 101 (Magen David Adom) or 100 (police). Replace with your local line in a real build.'}
+              ? tr('Your therapist’s number appears here once your clinic links your account.')
+              : tr('Israel: Eran 1201 (24/7 emotional first aid). Emergency: 101 (Magen David Adom) or 100 (police). Replace with your local line in a real build.')}
           </div>
         )}
-        <button className="btn btn-ghost" onClick={() => setOpen(open === 'therapist' ? null : 'therapist')}>Call Therapist</button>
-        <button className="btn btn-ghost" onClick={() => setOpen(open === 'hotline' ? null : 'hotline')}>Emergency Hotline</button>
+        <button className="btn btn-ghost" onClick={() => setOpen(open === 'therapist' ? null : 'therapist')}>{tr('Call Therapist')}</button>
+        <button className="btn btn-ghost" onClick={() => setOpen(open === 'hotline' ? null : 'hotline')}>{tr('Emergency Hotline')}</button>
         <div className="mt-1"><BackButton onClick={onBack} /></div>
       </div>
     </div>
@@ -1087,14 +1196,14 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
     for (let i = 0; i < (e.mid ? 8 : 16); i++) {
       G.particles.push({ x: ex, y: ey, vx: (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 70, life: 0, max: 0.7 + Math.random() * 0.5, col });
     }
-    if (up) G.floaters.push({ x: ex, y: ey - 58, t: 0, text: 'Deeper' });
-    if (perfect) G.floaters.push({ x: ex, y: ey - 34, t: 0, text: 'Perfect!' });
-    else if (G.combo >= 3 && G.combo % 3 === 0) G.floaters.push({ x: ex, y: ey - 34, t: 0, text: 'Flow' });
-    if (G.hits === 2) { G.callouts.push({ x: ex, y: ey - 64, t: 0, text: `Reaction Time Measured: ${Math.abs(Math.round(dtMs))}ms` }); G.revealQ.push({ k: 'rt', at: G.t + 1.4 }); }
+    if (up) G.floaters.push({ x: ex, y: ey - 58, t: 0, text: tr('Deeper') });
+    if (perfect) G.floaters.push({ x: ex, y: ey - 34, t: 0, text: tr('Perfect!') });
+    else if (G.combo >= 3 && G.combo % 3 === 0) G.floaters.push({ x: ex, y: ey - 34, t: 0, text: tr('Flow') });
+    if (G.hits === 2) { G.callouts.push({ x: ex, y: ey - 64, t: 0, text: `${tr('Reaction Time Measured')}: ${Math.abs(Math.round(dtMs))}ms` }); G.revealQ.push({ k: 'rt', at: G.t + 1.4 }); }
     if (G.hits === 6) {
       const gm = avg(G.gbuf);
       const tv = G.tremorNow();
-      G.callouts.push({ x: ex, y: ey - 64, t: 0, text: `Micro-tremors Logged: ${tv.toFixed(2)}` });
+      G.callouts.push({ x: ex, y: ey - 64, t: 0, text: `${tr('Micro-tremors Logged')}: ${tv.toFixed(2)}` });
       G.revealQ.push({ k: 'tremor', at: G.t + 1.4 });
     }
     Sound.chime(G.rich, e.side);
@@ -1161,12 +1270,12 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
     if (d.hit) {
       G.dwellEma = G.dwellEma * 0.6 + dwell * 0.4;
       const nowHeavy = G.dwellEma > 300;
-      if (nowHeavy && !G.heavy && G.t > G.relaxAt) { G.relaxAt = G.t + 9; G.cause(['dwell'], 'Heavy Touch ➔ Sensory Flattened'); }
+      if (nowHeavy && !G.heavy && G.t > G.relaxAt) { G.relaxAt = G.t + 9; G.cause(['dwell'], tr('Heavy Touch ➔ Sensory Flattened')); }
       G.heavy = nowHeavy;
       G.relaxRun = dwell < 220 ? G.relaxRun + 1 : 0;
-      if (G.relaxRun >= 3 && G.t > G.relaxAt) { G.relaxRun = 0; G.relaxAt = G.t + 9; G.cause(['dwell'], 'Relaxed Touch ➔ Sensory Enriched'); }
+      if (G.relaxRun >= 3 && G.t > G.relaxAt) { G.relaxRun = 0; G.relaxAt = G.t + 9; G.cause(['dwell'], tr('Relaxed Touch ➔ Sensory Enriched')); }
     }
-    if (d.idx === 4) { G.callouts.push({ x: d.px, y: d.py - 64, t: 0, text: `Touch Dwell Time: ${Math.round(dwell)}ms` }); G.revealQ.push({ k: 'dwell', at: G.t + 1.4 }); }
+    if (d.idx === 4) { G.callouts.push({ x: d.px, y: d.py - 64, t: 0, text: `${tr('Touch Dwell Time')}: ${Math.round(dwell)}ms` }); G.revealQ.push({ k: 'dwell', at: G.t + 1.4 }); }
     if (d.ev) d.ev.dwell = dwell;
     console.log('[Digital Phenotyping]', {
       side: d.side, hit: d.hit, reactionTimeMs: d.rt == null ? null : Math.round(d.rt),
@@ -1223,7 +1332,7 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
     G.penalty = () => {
       G.tier = 1; G.streak = 0; G.combo = 0; G.stab = true; G.stabHits = 0;
       G.edges.forEach((o) => { if (o.mid && o.state === 'pending') o.state = 'gone'; });
-      G.cause(['rt', 'tremor'], 'Stress Detected ➔ Pattern Simplified', true);
+      G.cause(['rt', 'tremor'], tr('Stress Detected ➔ Pattern Simplified'), true);
     };
     G.tremorNow = () => {
       if (!Gyro.supported) return G.tremorShow;
@@ -1292,8 +1401,8 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
     const onSlow = () => {
       if (G.mode !== 'play') return;
       const byStress = Math.round(clamp((G.stress - 40) / 60, 0, 1) * 5) > Math.min(G.combo, 5);
-      if (byStress) G.cause(['tremor', 'rt'], 'Stress Detected ➔ Pendulum Speed Decreased');
-      else G.cause(['rt'], 'Stable Reaction Time ➔ Pendulum Speed Decreased');
+      if (byStress) G.cause(['tremor', 'rt'], tr('Stress Detected ➔ Pendulum Speed Decreased'));
+      else G.cause(['rt'], tr('Stable Reaction Time ➔ Pendulum Speed Decreased'));
     };
     const startPlay = (bn) => {
       G.mode = 'play';
@@ -1722,7 +1831,8 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
       }
 
       /* first-time telemetry call-outs near the tap */
-      ctx.font = '600 12.5px "JetBrains Mono", ui-monospace, monospace';
+      ctx.direction = LANG === 'he' ? 'rtl' : 'ltr';
+      ctx.font = '600 12.5px "JetBrains Mono", "Assistant", ui-monospace, monospace';
       G.callouts.forEach((c) => {
         const k = c.t / 2.6, al = Math.min(1, c.t / 0.25) * (k > 0.75 ? (1 - k) / 0.25 : 1);
         const tw = (ctx.measureText(c.text) || {}).width || c.text.length * 7.6;
@@ -1847,16 +1957,16 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
       {/* side rails (visual only) */}
       <div className="absolute left-0 top-0 bottom-0 rail rail-l pointer-events-none" style={{ width: size.m, zIndex: 2 }}>
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">
-          <p className="font-num text-[11px] tracking-[.18em] text-dim">combo</p>
+          <p className="font-num text-[11px] tracking-[.18em] text-dim">{tr('combo')}</p>
           <p className="font-num font-bold text-mint leading-none mt-1" style={{ fontSize: clamp(size.h * 0.09, 22, 36) }}>x{ui.combo}</p>
           <div className="flex justify-center gap-1.5 mt-3" aria-label={`Pattern level ${ui.tier}`}>
             {[1, 2, 3].map((i) => <span key={i} style={{ width: 7, height: 7, borderRadius: '50%', background: i <= ui.tier ? C.mint : 'rgba(150,180,240,.25)', transition: 'background .6s' }} />)}
           </div>
         </div>
-        <div className={`absolute left-1/2 -translate-x-1/2 bottom-4 pad-btn ${pressed.L ? 'pad-on-l' : ''}`}>left</div>
+        <div className={`absolute left-1/2 -translate-x-1/2 bottom-4 pad-btn ${pressed.L ? 'pad-on-l' : ''}`}>{tr('left')}</div>
       </div>
       <div className="absolute right-0 top-0 bottom-0 rail rail-r pointer-events-none" style={{ width: size.m, zIndex: 2 }}>
-        <div className={`absolute left-1/2 -translate-x-1/2 bottom-4 pad-btn ${pressed.R ? 'pad-on-r' : ''}`}>right</div>
+        <div className={`absolute left-1/2 -translate-x-1/2 bottom-4 pad-btn ${pressed.R ? 'pad-on-r' : ''}`}>{tr('right')}</div>
       </div>
 
       {/* invisible hitboxes: left 50% / right 50% of the screen */}
@@ -1874,10 +1984,10 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
         <div className="absolute pointer-events-none flex flex-col items-center" style={{ left: '50%', bottom: 10, transform: 'translateX(-50%)', zIndex: 20 }}>
           {ui.toast && <div key={ui.toast.n} className="causal-toast font-num mb-1.5" role="status">{ui.toast.text}</div>}
           <div className="font-num screen-in" style={{ padding: '6px 9px', borderRadius: 8, background: 'rgba(4,12,22,.55)', border: '1px solid rgba(94,242,160,.25)', color: '#5ef2a0', fontSize: 10.5, lineHeight: 1.55, minWidth: 230 }} aria-label="Clinical telemetry">
-            <p style={{ opacity: 0.6, fontSize: 9.5 }}>Clinical telemetry · live</p>
-            {ui.reveal.rt && <p className={`hud-line screen-in ${ui.flash.rt ? 'hud-flash' : ''}`}>Reaction Time (Touch Screen): {ui.tele.rt == null ? '--' : ui.tele.rt} ms</p>}
-            {ui.reveal.dwell && <p className={`hud-line screen-in ${ui.flash.dwell ? 'hud-flash' : ''}`}>Dwell Time (Touch Screen): {ui.tele.dwell == null ? '--' : ui.tele.dwell} ms</p>}
-            {ui.reveal.tremor && <p className={`hud-line screen-in ${ui.flash.tremor ? 'hud-flash' : ''}`}>Tremors (Device Gyroscope): {(ui.tremor || 0).toFixed(2)}</p>}
+            <p style={{ opacity: 0.6, fontSize: 9.5 }}>{tr('Clinical telemetry · live')}</p>
+            {ui.reveal.rt && <p className={`hud-line screen-in ${ui.flash.rt ? 'hud-flash' : ''}`}>{tr('Reaction Time (Touch Screen)')}: {ui.tele.rt == null ? '--' : ui.tele.rt} ms</p>}
+            {ui.reveal.dwell && <p className={`hud-line screen-in ${ui.flash.dwell ? 'hud-flash' : ''}`}>{tr('Dwell Time (Touch Screen)')}: {ui.tele.dwell == null ? '--' : ui.tele.dwell} ms</p>}
+            {ui.reveal.tremor && <p className={`hud-line screen-in ${ui.flash.tremor ? 'hud-flash' : ''}`}>{tr('Tremors (Device Gyroscope)')}: {(ui.tremor || 0).toFixed(2)}</p>}
           </div>
         </div>
       )}
@@ -1885,10 +1995,10 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
       {/* HUD */}
       <div className="absolute inset-x-0 top-3 flex flex-col items-center pointer-events-none" style={{ zIndex: 20 }}>
         <p className="font-num text-[17px] font-semibold tabular-nums">{mm}:{ss}</p>
-        <p className="font-num text-[11px] text-dim tabular-nums">Music Tempo: {ui.bpm} BPM<span className="opacity-60"> · Sweep: {(ui.sweep || 0).toFixed(1)} s</span></p>
-        <p className="text-[12px] text-dim mt-0.5" style={{ opacity: ui.phase === 'play' ? 1 : 0, transition: 'opacity .6s' }}>{ui.stab ? 'Settling back in' : ui.rich > 0.2 ? 'In sync with the light' : 'Finding your rhythm'}</p>
+        <p className="font-num text-[11px] text-dim tabular-nums">{tr('Music Tempo')}: {ui.bpm} BPM<span className="opacity-60"> · {tr('Sweep')}: {(ui.sweep || 0).toFixed(1)} {LANG === 'he' ? 'שנ׳' : 's'}</span></p>
+        <p className="text-[12px] text-dim mt-0.5" style={{ opacity: ui.phase === 'play' ? 1 : 0, transition: 'opacity .6s' }}>{tr(ui.stab ? 'Settling back in' : ui.rich > 0.2 ? 'In sync with the light' : 'Finding your rhythm')}</p>
         <div className="zen-bar" role="progressbar" aria-label="Zen meter" aria-valuenow={Math.round(ui.zm)}><div className="zen-fill" style={{ width: `${ui.zm}%` }} /></div>
-        <p className="font-num text-[10px] tracking-[.2em] text-mint mt-1" style={{ opacity: clamp((ui.zen - 0.2) * 1.5, 0, 1) }}>Zen mode</p>
+        <p className="font-num text-[10px] tracking-[.2em] text-mint mt-1" style={{ opacity: clamp((ui.zen - 0.2) * 1.5, 0, 1) }}>{tr('Zen mode')}</p>
       </div>
       <button
         className="absolute rail-btn" style={{ left: size.m / 2 - 18, top: 12, zIndex: 20 }}
@@ -1897,7 +2007,7 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
-      {confirmEnd && <p className="absolute font-num text-[11px] text-dim" style={{ left: 10, top: 54, zIndex: 20, width: size.m - 12 }}>Tap again to end</p>}
+      {confirmEnd && <p className="absolute font-num text-[11px] text-dim" style={{ left: 10, top: 54, zIndex: 20, width: size.m - 12 }}>{tr('Tap again to end')}</p>}
       <button className="absolute rail-btn" style={{ right: size.m / 2 - 18, top: '50%', marginTop: -18, zIndex: 20 }} aria-label={muted ? 'Unmute sound' : 'Mute sound'} onClick={onToggleMute}>
         <SoundIcon off={muted} />
       </button>
@@ -1908,7 +2018,7 @@ function Game({ stage, muted, onToggleMute, onFinish }) {
           className="absolute inset-0 flex items-center justify-center cursor-pointer game-bg" style={{ zIndex: 40 }}
           role="button" aria-label="Tap to start" onPointerDown={() => { if (g.current) g.current.begin(); }}
         >
-          <p className="gate-text text-lg leading-relaxed text-gray-300 text-center px-8">Follow the rhythm of the light.<br />Tap left or right as it reaches the edge.</p>
+          <p className="gate-text text-lg leading-relaxed text-gray-300 text-center px-8">{tr('Follow the rhythm of the light.')}<br />{tr('Tap left or right as it reaches the edge.')}</p>
         </div>
       )}
 
@@ -1944,6 +2054,7 @@ function App() {
   const [preRate, setPreRate] = useState(null);
   const [calibrated, setCalibrated] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [lang, setLang] = useState(LANG);
   const [sessions, setSessions] = useState(() => store.get('sessions', 0));
   const [result, setResult] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -1962,6 +2073,8 @@ function App() {
   useEffect(() => { store.set('sessions', sessions); }, [sessions]);
   useEffect(() => { store.set('prevZen', prevZen); }, [prevZen]);
 
+  const toggleLang = () => { LANG = LANG === 'he' ? 'en' : 'he'; store.set('lang', LANG); document.documentElement.lang = LANG; setLang(LANG); };
+  useEffect(() => { document.documentElement.lang = LANG; }, []);
   const toggleMute = () => { Sound.setMuted(!muted); Track.setMuted(!muted); setMuted(!muted); };
   const startGame = () => { Sound.ensure(); setScreen('GAMEPLAY'); };
   const finishSession = (goSOS) => {
@@ -1974,7 +2087,7 @@ function App() {
   if (screen === 'DASHBOARD') {
     content = (
       <Dashboard
-        sessions={sessions}
+        sessions={sessions} lang={lang} onLang={toggleLang}
         onStart={() => { Gyro.enable(); Sound.ensure(); Track.prepare(); setScreen('PRE_CHECKIN'); }}
         onSOS={() => setScreen('SOS')}
         onInfo={() => setScreen('INFO')}
@@ -2048,7 +2161,7 @@ function App() {
           </div>
         </div>
         <p className="text-[13px] text-dim text-center px-4 leading-snug">
-          Demo controls · in the game, tap the left or right half, or use the ← → keys · drag the faint slider on the right edge (or ↑ ↓) to fake stress
+          {tr('Demo controls · in the game, tap the left or right half, or use the ← → keys · drag the faint slider on the right edge (or ↑ ↓) to fake stress')}
         </p>
       </div>
     );
