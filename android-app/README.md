@@ -7,7 +7,7 @@ Nothing here is shared with SquirrelTimer: own folder, own applicationId, own ke
 |---|---|
 | appId / applicationId | `com.fuzzlestudios.balancewave` |
 | App name | The Balance Wave |
-| versionCode / versionName | `1` / `0.1.0-closed` |
+| versionCode / versionName | `2` / `0.1.0-closed` |
 | Keystore | `keystore/balancewave-release.jks`, alias `balancewave_release` (created by you, see below) |
 | Languages | English / Hebrew. The EN/HE switch is on the home screen (top-left) and translates the whole app. The choice is remembered. |
 | Orientation | landscape (the game is a landscape experience) |
