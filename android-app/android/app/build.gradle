@@ -15,7 +15,8 @@ android {
         applicationId "com.fuzzlestudios.balancewave"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
+        // CI: each GitHub Actions run gets a unique, increasing code (100 + run number). Local builds use 2.
+        versionCode (System.getenv("GITHUB_RUN_NUMBER") ? 100 + System.getenv("GITHUB_RUN_NUMBER").toInteger() : 2)
         versionName "0.1.0-closed"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
